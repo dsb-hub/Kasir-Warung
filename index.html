@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<title>Kasir Warung</title>
+<meta name="description" content="Aplikasi kasir sederhana untuk warung dan UMKM: transaksi, stok, dan laporan." />
+<meta name="theme-color" content="#3D7A5E" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Kasir" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone@7/babel.min.js" crossorigin></script>
+
+<style>
+  html, body { margin: 0; padding: 0; background: #FAF6EF; }
+  #root { min-height: 100vh; }
+  * { box-sizing: border-box; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo, useCallback, useRef } = React;
+
+/* ---------- inline icon set (no external icon dependency) ---------- */
+function Icon({ children, size = 16, className, style }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
+      {children}
+    </svg>
+  );
+}
+const Plus = (p) => <Icon {...p}><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></Icon>;
+const Minus = (p) => <Icon {...p}><line x1="5" y1="12" x2="19" y2="12" /></Icon>;
+const Trash2 = (p) => <Icon {...p}><polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6" /><path d="M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" /></Icon>;
+const ShoppingCart = (p) => <Icon {...p}><circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" /><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" /></Icon>;
+const Package = (p) => <Icon {...p}><path d="M21 8l-9-5-9 5 9 5 9-5z" /><path d="M3 8v8l9 5 9-5V8" /><path d="M12 13v8" /></Icon>;
+const BarChart3 = (p) => <Icon {...p}><line x1="4" y1="20" x2="4" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="20" y1="20" x2="20" y2="14" /></Icon>;
+const X = (p) => <Icon {...p}><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></Icon>;
+const Search = (p) => <Icon {...p}><circle cx="11" cy="11" r="7" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></Icon>;
+const AlertTriangle = (p) => <Icon {...p}><path d="M12 2 1 21h22L12 2z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></Icon>;
+const Check = (p) => <Icon {...p}><polyline points="20 6 9 17 4 12" /></Icon>;
+const Loader2 = (p) => <Icon {...p}><path d="M21 12a9 9 0 1 1-9-9" /></Icon>;
+const SettingsIcon = (p) => <Icon {...p}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.04 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.04H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6 1.7 1.7 0 0 0 10.04 3.04V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9a1.7 1.7 0 0 0 1.56 1.04H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z" /></Icon>;
+const Camera = (p) => <Icon {...p}><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3l2-3h8l2 3h3a2 2 0 0 1 2 2z" /><circle cx="12" cy="13" r="4" /></Icon>;
+const ScanLine = (p) => <Icon {...p}><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><line x1="3" y1="12" x2="21" y2="12" /></Icon>;
+const Upload = (p) => <Icon {...p}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></Icon>;
+const Printer = (p) => <Icon {...p}><polyline points="6 9 6 2 18 2 18 9" /><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><rect x="6" y="14" width="12" height="8" /></Icon>;
+
+/* ---------- storage helpers (browser localStorage) ---------- */
+const PRODUCTS_KEY = "pos-products";
+const TX_KEY = "pos-transactions";
+const SETTINGS_KEY = "pos-settings";
+
+const seedProducts = () => ([
+  { id: "p1", name: "Indomie Goreng", price: 3500, stock: 40, category: "Makanan", barcode: "8991002101012" },
+  { id: "p2", name: "Beras 1kg", price: 14000, stock: 25, category: "Sembako", barcode: "8991002101029" },
+  { id: "p3", name: "Gula Pasir 1kg", price: 16000, stock: 20, category: "Sembako", barcode: "8991002101036" },
+  { id: "p4", name: "Minyak Goreng 1L", price: 19000, stock: 18, category: "Sembako", barcode: "8991002101043" },
+  { id: "p5", name: "Air Mineral 600ml", price: 4000, stock: 60, category: "Minuman", barcode: "8991002101050" },
+  { id: "p6", name: "Kopi Sachet", price: 2000, stock: 50, category: "Minuman", barcode: "8991002101067" },
+  { id: "p7", name: "Teh Celup", price: 1500, stock: 45, category: "Minuman", barcode: "8991002101074" },
+  { id: "p8", name: "Telur (per butir)", price: 2500, stock: 30, category: "Sembako", barcode: "8991002101081" },
+  { id: "p9", name: "Sabun Mandi", price: 5000, stock: 15, category: "Lainnya", barcode: "8991002101098" },
+  { id: "p10", name: "Rokok", price: 25000, stock: 10, category: "Lainnya", barcode: "8991002101104" },
+]);
+
+async function loadJSON(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) {
+    return null;
+  }
+}
+async function saveJSON(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (e) {
+    console.error("Gagal menyimpan", key, e);
+    return false;
+  }
+}
+
+/* ---------- formatting ---------- */
+const rupiah = (n) => "Rp" + Math.round(n || 0).toLocaleString("id-ID");
+
+const fmtDateTime = (iso) => {
+  const d = new Date(iso);
+  return d.toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+};
+
+const isSameDay = (iso, ref) => {
+  const a = new Date(iso), b = ref;
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+};
+
+const LOW_STOCK = 5;
+
+function App() {
+  const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState("kasir");
+  const [products, setProducts] = useState([]);
+  const [transactions, setTransactions] = useState([]);
+  const [settings, setSettings] = useState({ qrisImage: null });
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [toast, setToast] = useState(null);
+
+  useEffect(() => {
+    (async () => {
+      const [p, t, s] = await Promise.all([loadJSON(PRODUCTS_KEY), loadJSON(TX_KEY), loadJSON(SETTINGS_KEY)]);
+      let initialProducts = p;
+      if (!initialProducts) {
+        initialProducts = seedProducts();
+        await saveJSON(PRODUCTS_KEY, initialProducts);
+      }
+      setProducts(initialProducts);
+      setTransactions(t || []);
+      setSettings(s || { qrisImage: null });
+      setLoading(false);
+    })();
+  }, []);
+
+  const showToast = useCallback((msg, kind = "info") => {
+    setToast({ msg, kind });
+    setTimeout(() => setToast(null), 2600);
+  }, []);
+
+  const persistProducts = useCallback(async (next) => {
+    setProducts(next);
+    const ok = await saveJSON(PRODUCTS_KEY, next);
+    if (!ok) showToast("Gagal menyimpan data produk", "error");
+  }, [showToast]);
+
+  const persistTransactions = useCallback(async (next) => {
+    setTransactions(next);
+    const ok = await saveJSON(TX_KEY, next);
+    if (!ok) showToast("Gagal menyimpan data transaksi", "error");
+  }, [showToast]);
+
+  const persistSettings = useCallback(async (next) => {
+    setSettings(next);
+    const ok = await saveJSON(SETTINGS_KEY, next);
+    if (!ok) showToast("Gagal menyimpan pengaturan", "error");
+  }, [showToast]);
+
+  if (loading) {
+    return (
+      <div className="pos-root pos-loading">
+        <style>{CSS}</style>
+        <Loader2 className="spin" size={28} />
+        <span>Memuat data toko...</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="pos-root">
+      <style>{CSS}</style>
+      <header className="pos-header">
+        <div className="brand">
+          <span className="brand-mark">warung</span>
+          <span className="brand-name">Kasir</span>
+        </div>
+        <nav className="tabs">
+          <button className={tab === "kasir" ? "tab active" : "tab"} onClick={() => setTab("kasir")}>
+            <ShoppingCart size={16} /> Kasir
+          </button>
+          <button className={tab === "stok" ? "tab active" : "tab"} onClick={() => setTab("stok")}>
+            <Package size={16} /> Stok
+          </button>
+          <button className={tab === "laporan" ? "tab active" : "tab"} onClick={() => setTab("laporan")}>
+            <BarChart3 size={16} /> Laporan
+          </button>
+        </nav>
+        <button className="icon-btn header-gear" onClick={() => setSettingsOpen(true)} title="Pengaturan QRIS">
+          <SettingsIcon size={18} />
+        </button>
+      </header>
+
+      <main className="pos-main">
+        {tab === "kasir" && (
+          <KasirTab
+            products={products}
+            settings={settings}
+            showToast={showToast}
+            onCheckout={async (items, paid) => {
+              const total = items.reduce((s, it) => s + it.price * it.qty, 0);
+              const tx = {
+                id: "tx-" + Date.now(),
+                date: new Date().toISOString(),
+                items,
+                total,
+                paid,
+                change: paid - total,
+              };
+              const nextTx = [tx, ...transactions];
+              const nextProducts = products.map((p) => {
+                const line = items.find((it) => it.productId === p.id);
+                return line ? { ...p, stock: Math.max(0, p.stock - line.qty) } : p;
+              });
+              await persistTransactions(nextTx);
+              await persistProducts(nextProducts);
+              return tx;
+            }}
+          />
+        )}
+        {tab === "stok" && (
+          <StokTab
+            products={products}
+            onAdd={(prod) => persistProducts([...products, prod])}
+            onUpdate={(id, patch) => persistProducts(products.map((p) => (p.id === id ? { ...p, ...patch } : p)))}
+            onDelete={(id) => persistProducts(products.filter((p) => p.id !== id))}
+            showToast={showToast}
+          />
+        )}
+        {tab === "laporan" && <LaporanTab transactions={transactions} />}
+      </main>
+
+      {toast && <div className={"toast " + toast.kind}>{toast.msg}</div>}
+      {settingsOpen && (
+        <SettingsModal
+          settings={settings}
+          onClose={() => setSettingsOpen(false)}
+          onSave={(next) => persistSettings(next)}
+        />
+      )}
+    </div>
+  );
+}
+
+// ================= KASIR =================
+function KasirTab({ products, settings, showToast, onCheckout }) {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("Semua");
+  const [cart, setCart] = useState([]);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [receipt, setReceipt] = useState(null);
+  const [barcodeVal, setBarcodeVal] = useState("");
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const barcodeRef = useRef(null);
+
+  const categories = useMemo(() => ["Semua", ...Array.from(new Set(products.map((p) => p.category)))], [products]);
+
+  const filtered = useMemo(() => {
+    return products.filter((p) => {
+      const matchQ = p.name.toLowerCase().includes(query.toLowerCase());
+      const matchC = category === "Semua" || p.category === category;
+      return matchQ && matchC;
+    });
+  }, [products, query, category]);
+
+  const addToCart = (p) => {
+    if (p.stock <= 0) return;
+    setCart((prev) => {
+      const existing = prev.find((it) => it.productId === p.id);
+      if (existing) {
+        if (existing.qty >= p.stock) return prev;
+        return prev.map((it) => (it.productId === p.id ? { ...it, qty: it.qty + 1 } : it));
+      }
+      return [...prev, { productId: p.id, name: p.name, price: p.price, qty: 1, stock: p.stock }];
+    });
+  };
+
+  const changeQty = (productId, delta) => {
+    setCart((prev) =>
+      prev
+        .map((it) => {
+          if (it.productId !== productId) return it;
+          const next = Math.min(it.stock, Math.max(0, it.qty + delta));
+          return { ...it, qty: next };
+        })
+        .filter((it) => it.qty > 0)
+    );
+  };
+
+  const removeItem = (productId) => setCart((prev) => prev.filter((it) => it.productId !== productId));
+
+  const findByBarcode = (code) => products.find((p) => p.barcode && p.barcode === code.trim());
+
+  const handleScannedCode = (code) => {
+    const match = findByBarcode(code);
+    if (match) {
+      addToCart(match);
+      showToast(match.name + " ditambahkan", "success");
+    } else {
+      showToast("Barcode tidak dikenali: " + code, "error");
+    }
+  };
+
+  const submitBarcodeInput = (e) => {
+    e.preventDefault();
+    if (!barcodeVal.trim()) return;
+    handleScannedCode(barcodeVal);
+    setBarcodeVal("");
+    barcodeRef.current?.focus();
+  };
+
+  const total = cart.reduce((s, it) => s + it.price * it.qty, 0);
+
+  const handleConfirm = async (paid) => {
+    const tx = await onCheckout(cart, paid);
+    setReceipt(tx);
+    setCart([]);
+    setCheckoutOpen(false);
+  };
+
+  return (
+    <div className="kasir-grid">
+      <div className="product-panel">
+        <form className="scan-row" onSubmit={submitBarcodeInput}>
+          <div className="search-box">
+            <ScanLine size={16} />
+            <input
+              ref={barcodeRef}
+              placeholder="Scan barcode dengan alat scanner, lalu Enter..."
+              value={barcodeVal}
+              onChange={(e) => setBarcodeVal(e.target.value)}
+            />
+          </div>
+          <button type="button" className="camera-scan-btn" onClick={() => setCameraOpen(true)}>
+            <Camera size={16} /> Kamera
+          </button>
+        </form>
+        <div className="search-row">
+          <div className="search-box">
+            <Search size={16} />
+            <input placeholder="Cari produk..." value={query} onChange={(e) => setQuery(e.target.value)} />
+          </div>
+        </div>
+        <div className="chip-row">
+          {categories.map((c) => (
+            <button key={c} className={c === category ? "chip active" : "chip"} onClick={() => setCategory(c)}>
+              {c}
+            </button>
+          ))}
+        </div>
+        <div className="product-grid">
+          {filtered.length === 0 && <p className="empty-note">Produk tidak ditemukan.</p>}
+          {filtered.map((p) => (
+            <button key={p.id} className="product-card" disabled={p.stock <= 0} onClick={() => addToCart(p)}>
+              {p.stock <= 0 && <span className="badge-out">Habis</span>}
+              {p.stock > 0 && p.stock <= LOW_STOCK && <span className="badge-low">Sisa {p.stock}</span>}
+              <span className="p-name">{p.name}</span>
+              <span className="p-price">{rupiah(p.price)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="cart-panel">
+        <div className="receipt-tape">
+          <h3>Struk Belanja</h3>
+          {cart.length === 0 && <p className="empty-note">Belum ada item. Ketuk produk untuk menambah.</p>}
+          <ul className="cart-list">
+            {cart.map((it) => (
+              <li key={it.productId} className="cart-row">
+                <div className="cart-info">
+                  <span className="cart-name">{it.name}</span>
+                  <span className="cart-unit">{rupiah(it.price)} / pcs</span>
+                </div>
+                <div className="qty-control">
+                  <button onClick={() => changeQty(it.productId, -1)}><Minus size={13} /></button>
+                  <span>{it.qty}</span>
+                  <button onClick={() => changeQty(it.productId, 1)} disabled={it.qty >= it.stock}><Plus size={13} /></button>
+                </div>
+                <span className="cart-line-total">{rupiah(it.price * it.qty)}</span>
+                <button className="remove-btn" onClick={() => removeItem(it.productId)}><Trash2 size={14} /></button>
+              </li>
+            ))}
+          </ul>
+          <div className="cart-total-row">
+            <span>Total</span>
+            <span className="total-amount">{rupiah(total)}</span>
+          </div>
+          <button className="btn-primary checkout-btn" disabled={cart.length === 0} onClick={() => setCheckoutOpen(true)}>
+            Bayar
+          </button>
+        </div>
+      </div>
+
+      {checkoutOpen && (
+        <CheckoutModal
+          total={total}
+          qrisImage={settings?.qrisImage}
+          onClose={() => setCheckoutOpen(false)}
+          onConfirm={handleConfirm}
+        />
+      )}
+      {receipt && <ReceiptModal tx={receipt} onClose={() => setReceipt(null)} />}
+      {cameraOpen && (
+        <CameraScanModal
+          onClose={() => setCameraOpen(false)}
+          onDetected={(code) => {
+            handleScannedCode(code);
+            setCameraOpen(false);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function CheckoutModal({ total, qrisImage, onClose, onConfirm }) {
+  const [method, setMethod] = useState("tunai");
+  const [paidStr, setPaidStr] = useState("");
+  const paid = Number(paidStr.replace(/[^0-9]/g, "")) || 0;
+  const change = paid - total;
+  const canConfirmCash = paid >= total;
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <h3>Pembayaran</h3>
+          <button className="icon-btn" onClick={onClose}><X size={18} /></button>
+        </div>
+        <div className="pay-method-row">
+          <button className={method === "tunai" ? "pay-method active" : "pay-method"} onClick={() => setMethod("tunai")}>Tunai</button>
+          <button className={method === "qris" ? "pay-method active" : "pay-method"} onClick={() => setMethod("qris")}>QRIS</button>
+        </div>
+        <div className="modal-body">
+          <div className="pay-row">
+            <span>Total Belanja</span>
+            <span className="pay-total">{rupiah(total)}</span>
+          </div>
+
+          {method === "tunai" && (
+            <>
+              <label className="field-label">Uang Dibayar</label>
+              <input
+                autoFocus
+                className="pay-input"
+                inputMode="numeric"
+                placeholder="Masukkan jumlah uang"
+                value={paidStr}
+                onChange={(e) => setPaidStr(e.target.value)}
+              />
+              <div className="quick-cash">
+                {[total, Math.ceil(total / 5000) * 5000, Math.ceil(total / 10000) * 10000, Math.ceil(total / 50000) * 50000]
+                  .filter((v, i, arr) => v > 0 && arr.indexOf(v) === i)
+                  .slice(0, 4)
+                  .map((v) => (
+                    <button key={v} onClick={() => setPaidStr(String(v))}>{rupiah(v)}</button>
+                  ))}
+              </div>
+              <div className="pay-row change-row">
+                <span>Kembalian</span>
+                <span className={change >= 0 ? "change-amount" : "change-amount negative"}>
+                  {change >= 0 ? rupiah(change) : "Kurang " + rupiah(-change)}
+                </span>
+              </div>
+            </>
+          )}
+
+          {method === "qris" && (
+            qrisImage ? (
+              <div className="qris-pay-box">
+                <img src={qrisImage} alt="Kode QRIS" className="qris-pay-img" />
+                <p className="qris-hint">Minta pelanggan scan kode ini dan bayar sejumlah {rupiah(total)}, lalu konfirmasi di bawah.</p>
+              </div>
+            ) : (
+              <p className="empty-note">Belum ada QRIS tersimpan. Atur lewat ikon gear di pojok kanan atas.</p>
+            )
+          )}
+        </div>
+        {method === "tunai" ? (
+          <button className="btn-primary" disabled={!canConfirmCash} onClick={() => onConfirm(paid)}>
+            <Check size={16} /> Konfirmasi Bayar
+          </button>
+        ) : (
+          <button className="btn-primary" disabled={!qrisImage} onClick={() => onConfirm(total)}>
+            <Check size={16} /> Tandai Sudah Dibayar
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ReceiptModal({ tx, onClose, variant = "success" }) {
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal receipt-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="receipt-success-banner no-print">
+          <Check size={15} /> {variant === "reprint" ? "Cetak Ulang Struk" : "Transaksi Berhasil"}
+        </div>
+        <div className="receipt-zigzag-top" />
+        <div className="receipt-body">
+          <h3 className="receipt-title">Toko Saya</h3>
+          <p className="receipt-sub">{fmtDateTime(tx.date)}</p>
+          <ul className="receipt-items">
+            {tx.items.map((it) => (
+              <li key={it.productId}>
+                <span>{it.name} &times; {it.qty}</span>
+                <span>{rupiah(it.price * it.qty)}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="receipt-line" />
+          <div className="receipt-row"><span>Total</span><span>{rupiah(tx.total)}</span></div>
+          <div className="receipt-row"><span>Dibayar</span><span>{rupiah(tx.paid)}</span></div>
+          <div className="receipt-row bold"><span>Kembalian</span><span>{rupiah(tx.change)}</span></div>
+          <p className="receipt-thanks">Terima kasih telah berbelanja!</p>
+        </div>
+        <div className="receipt-zigzag-bottom" />
+        <div className="receipt-actions">
+          <button className="btn-secondary" onClick={() => window.print()}>
+            <Printer size={16} /> Cetak Struk
+          </button>
+          <button className="btn-primary" onClick={onClose}>Selesai</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function loadExternalScript(src) {
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) return resolve();
+    const el = document.createElement("script");
+    el.src = src;
+    el.async = true;
+    el.onload = () => resolve();
+    el.onerror = () => reject(new Error("Gagal memuat pustaka pemindai"));
+    document.body.appendChild(el);
+  });
+}
+
+function CameraScanModal({ onClose, onDetected }) {
+  const [status, setStatus] = useState("loading");
+  const [errorMsg, setErrorMsg] = useState("");
+  const onDetectedRef = useRef(onDetected);
+  onDetectedRef.current = onDetected;
+
+  useEffect(() => {
+    let cancelled = false;
+    let scannerInstance = null;
+    let hasFired = false;
+
+    (async () => {
+      try {
+        await loadExternalScript("https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js");
+        if (cancelled) return;
+        if (!window.Html5Qrcode) throw new Error("Pustaka pemindai tidak tersedia");
+        scannerInstance = new window.Html5Qrcode("camera-scan-region");
+        await scannerInstance.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: { width: 260, height: 160 } },
+          (decodedText) => {
+            if (cancelled || hasFired) return;
+            hasFired = true;
+            onDetectedRef.current(decodedText);
+          },
+          () => {}
+        );
+        if (!cancelled) setStatus("scanning");
+      } catch (err) {
+        if (!cancelled) {
+          setStatus("error");
+          setErrorMsg(err?.message || "Tidak bisa mengakses kamera. Pastikan izin kamera diberikan.");
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      if (scannerInstance) {
+        scannerInstance.stop().then(() => scannerInstance.clear()).catch(() => {});
+      }
+    };
+  }, []);
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal camera-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <h3>Pindai Barcode</h3>
+          <button className="icon-btn" onClick={onClose}><X size={18} /></button>
+        </div>
+        <div id="camera-scan-region" className="camera-region" />
+        {status === "loading" && <p className="empty-note">Menyiapkan kamera...</p>}
+        {status === "error" && (
+          <p className="camera-error">
+            {errorMsg} Anda tetap bisa memasukkan barcode secara manual lewat kolom scan di halaman kasir.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function SettingsModal({ settings, onClose, onSave }) {
+  const [preview, setPreview] = useState(settings?.qrisImage || null);
+
+  const handleFile = (file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setPreview(reader.result);
+    reader.readAsDataURL(file);
+  };
+
+  const save = async () => {
+    await onSave({ ...settings, qrisImage: preview });
+    onClose();
+  };
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <h3>Pengaturan QRIS</h3>
+          <button className="icon-btn" onClick={onClose}><X size={18} /></button>
+        </div>
+        <div className="modal-body">
+          <p className="settings-desc">
+            Upload gambar QRIS statis milik toko Anda (dari aplikasi bank/e-wallet). Kode ini akan ditampilkan saat pelanggan memilih bayar QRIS di kasir.
+          </p>
+          {preview ? (
+            <div className="qris-preview-wrap">
+              <img src={preview} alt="Pratinjau QRIS" className="qris-preview-img" />
+              <button className="btn-ghost-sm" onClick={() => setPreview(null)}>Hapus Gambar</button>
+            </div>
+          ) : (
+            <label className="upload-box">
+              <Upload size={20} />
+              <span>Pilih gambar QRIS</span>
+              <input type="file" accept="image/*" hidden onChange={(e) => handleFile(e.target.files?.[0])} />
+            </label>
+          )}
+        </div>
+        <button className="btn-primary" onClick={save}>
+          <Check size={16} /> Simpan
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ================= STOK =================
+function StokTab({ products, onAdd, onUpdate, onDelete, showToast }) {
+  const [form, setForm] = useState({ name: "", price: "", stock: "", category: "Sembako", barcode: "" });
+  const [confirmDelete, setConfirmDelete] = useState(null);
+
+  const sorted = useMemo(() => [...products].sort((a, b) => a.name.localeCompare(b.name)), [products]);
+
+  const submit = (e) => {
+    e.preventDefault();
+    const name = form.name.trim();
+    const price = Number(form.price);
+    const stock = Number(form.stock);
+    const barcode = form.barcode.trim();
+    if (!name) return showToast("Nama produk tidak boleh kosong", "error");
+    if (!(price > 0)) return showToast("Harga harus lebih dari 0", "error");
+    if (!(stock >= 0)) return showToast("Stok tidak boleh negatif", "error");
+    if (barcode && products.some((p) => p.barcode === barcode)) {
+      return showToast("Barcode sudah dipakai produk lain", "error");
+    }
+    onAdd({ id: "p-" + Date.now(), name, price, stock, category: form.category, barcode: barcode || null });
+    setForm({ name: "", price: "", stock: "", category: form.category, barcode: "" });
+    showToast("Produk ditambahkan", "success");
+  };
+
+  return (
+    <div className="stok-wrap">
+      <form className="add-form" onSubmit={submit}>
+        <h3>Tambah Produk</h3>
+        <input placeholder="Nama produk" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+        <input placeholder="Harga" inputMode="numeric" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value.replace(/[^0-9]/g, "") })} />
+        <input placeholder="Stok" inputMode="numeric" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value.replace(/[^0-9]/g, "") })} />
+        <input placeholder="Barcode (opsional)" value={form.barcode} onChange={(e) => setForm({ ...form, barcode: e.target.value })} />
+        <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+          {["Sembako", "Makanan", "Minuman", "Lainnya"].map((c) => <option key={c}>{c}</option>)}
+        </select>
+        <button type="submit" className="btn-primary"><Plus size={16} /> Tambah</button>
+      </form>
+
+      <div className="stok-table-wrap">
+        <h3>Daftar Produk ({products.length})</h3>
+        {sorted.length === 0 && <p className="empty-note">Belum ada produk. Tambahkan produk pertama Anda.</p>}
+        {sorted.length > 0 && (
+          <table className="stok-table">
+            <thead>
+              <tr><th>Nama</th><th>Barcode</th><th>Kategori</th><th>Harga</th><th>Stok</th><th></th></tr>
+            </thead>
+            <tbody>
+              {sorted.map((p) => (
+                <tr key={p.id} className={p.stock <= LOW_STOCK ? "low-row" : ""}>
+                  <td>
+                    <input className="cell-input" value={p.name} onChange={(e) => onUpdate(p.id, { name: e.target.value })} />
+                  </td>
+                  <td>
+                    <input
+                      className="cell-input barcode-cell"
+                      placeholder="—"
+                      value={p.barcode || ""}
+                      onChange={(e) => onUpdate(p.id, { barcode: e.target.value || null })}
+                    />
+                  </td>
+                  <td>
+                    <select className="cell-select" value={p.category} onChange={(e) => onUpdate(p.id, { category: e.target.value })}>
+                      {["Sembako", "Makanan", "Minuman", "Lainnya"].map((c) => <option key={c}>{c}</option>)}
+                    </select>
+                  </td>
+                  <td>
+                    <input
+                      className="cell-input num"
+                      inputMode="numeric"
+                      value={p.price}
+                      onChange={(e) => onUpdate(p.id, { price: Number(e.target.value.replace(/[^0-9]/g, "")) || 0 })}
+                    />
+                  </td>
+                  <td>
+                    <input
+                      className="cell-input num"
+                      inputMode="numeric"
+                      value={p.stock}
+                      onChange={(e) => onUpdate(p.id, { stock: Math.max(0, Number(e.target.value.replace(/[^0-9]/g, "")) || 0) })}
+                    />
+                    {p.stock <= LOW_STOCK && <AlertTriangle size={13} className="warn-icon" />}
+                  </td>
+                  <td>
+                    {confirmDelete === p.id ? (
+                      <span className="confirm-row">
+                        <button className="btn-danger-sm" onClick={() => { onDelete(p.id); setConfirmDelete(null); }}>Hapus</button>
+                        <button className="btn-ghost-sm" onClick={() => setConfirmDelete(null)}>Batal</button>
+                      </span>
+                    ) : (
+                      <button className="icon-btn" onClick={() => setConfirmDelete(p.id)}><Trash2 size={15} /></button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ================= LAPORAN =================
+function LaporanTab({ transactions }) {
+  const [range, setRange] = useState("today");
+  const [openTx, setOpenTx] = useState(null);
+  const [reprintTx, setReprintTx] = useState(null);
+
+  const filtered = useMemo(() => {
+    const now = new Date();
+    if (range === "all") return transactions;
+    const days = range === "today" ? 0 : range === "7d" ? 7 : 30;
+    const cutoff = new Date(now);
+    cutoff.setDate(cutoff.getDate() - days);
+    return transactions.filter((tx) => (range === "today" ? isSameDay(tx.date, now) : new Date(tx.date) >= cutoff));
+  }, [transactions, range]);
+
+  const totalRevenue = filtered.reduce((s, tx) => s + tx.total, 0);
+  const avg = filtered.length ? totalRevenue / filtered.length : 0;
+
+  const topProducts = useMemo(() => {
+    const map = {};
+    filtered.forEach((tx) => tx.items.forEach((it) => {
+      map[it.name] = (map[it.name] || 0) + it.qty;
+    }));
+    return Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  }, [filtered]);
+  const maxQty = topProducts[0]?.[1] || 1;
+
+  return (
+    <div className="laporan-wrap">
+      <div className="chip-row">
+        {[["today", "Hari ini"], ["7d", "7 Hari"], ["30d", "30 Hari"], ["all", "Semua"]].map(([v, label]) => (
+          <button key={v} className={range === v ? "chip active" : "chip"} onClick={() => setRange(v)}>{label}</button>
+        ))}
+      </div>
+
+      <div className="summary-cards">
+        <div className="summary-card">
+          <span className="summary-label">Total Pendapatan</span>
+          <span className="summary-value">{rupiah(totalRevenue)}</span>
+        </div>
+        <div className="summary-card">
+          <span className="summary-label">Jumlah Transaksi</span>
+          <span className="summary-value">{filtered.length}</span>
+        </div>
+        <div className="summary-card">
+          <span className="summary-label">Rata-rata / Transaksi</span>
+          <span className="summary-value">{rupiah(avg)}</span>
+        </div>
+      </div>
+
+      <div className="report-columns">
+        <div className="report-block">
+          <h3>Produk Terlaris</h3>
+          {topProducts.length === 0 && <p className="empty-note">Belum ada penjualan pada periode ini.</p>}
+          <ul className="bar-list">
+            {topProducts.map(([name, qty]) => (
+              <li key={name}>
+                <span className="bar-label">{name}</span>
+                <div className="bar-track"><div className="bar-fill" style={{ width: (qty / maxQty) * 100 + "%" }} /></div>
+                <span className="bar-value">{qty}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="report-block">
+          <h3>Riwayat Transaksi</h3>
+          {filtered.length === 0 && <p className="empty-note">Tidak ada transaksi pada periode ini.</p>}
+          <ul className="tx-list">
+            {filtered.map((tx) => (
+              <li key={tx.id}>
+                <div className="tx-row-wrap">
+                  <button className="tx-row" onClick={() => setOpenTx(openTx === tx.id ? null : tx.id)}>
+                    <span>{fmtDateTime(tx.date)}</span>
+                    <span className="tx-total">{rupiah(tx.total)}</span>
+                  </button>
+                  <button className="icon-btn tx-print-btn" title="Cetak ulang struk" onClick={() => setReprintTx(tx)}>
+                    <Printer size={15} />
+                  </button>
+                </div>
+                {openTx === tx.id && (
+                  <ul className="tx-detail">
+                    {tx.items.map((it) => (
+                      <li key={it.productId}><span>{it.name} &times;{it.qty}</span><span>{rupiah(it.price * it.qty)}</span></li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      {reprintTx && <ReceiptModal tx={reprintTx} variant="reprint" onClose={() => setReprintTx(null)} />}
+    </div>
+  );
+}
+
+// ================= styles =================
+const CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+.pos-root {
+  --paper: #FAF6EF;
+  --ink: #2A2A22;
+  --ink-soft: #706A5C;
+  --green: #3D7A5E;
+  --green-dark: #2C5945;
+  --amber: #C97A2B;
+  --red: #B84C4C;
+  --card: #FFFFFF;
+  --border: #E7DFCF;
+  font-family: 'IBM Plex Sans', sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.pos-loading { align-items: center; justify-content: center; gap: 10px; padding: 60px; flex-direction: row; color: var(--ink-soft); }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.pos-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 20px; background: var(--green); color: #fff;
+  flex-wrap: wrap; gap: 10px;
+  padding-top: calc(14px + env(safe-area-inset-top));
+}
+.brand { display: flex; align-items: baseline; gap: 6px; font-family: 'Fraunces', serif; }
+.brand-mark { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; }
+.brand-name { font-size: 20px; font-weight: 700; }
+.tabs { display: flex; gap: 4px; background: rgba(255,255,255,0.12); padding: 4px; border-radius: 10px; }
+.tab {
+  display: flex; align-items: center; gap: 6px; border: none; background: transparent; color: rgba(255,255,255,0.85);
+  padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; transition: background .15s;
+}
+.tab:hover { background: rgba(255,255,255,0.1); }
+.tab.active { background: #fff; color: var(--green-dark); }
+
+.pos-main { flex: 1; padding: 18px; overflow-y: auto; }
+
+.empty-note { color: var(--ink-soft); font-size: 13px; padding: 10px 0; }
+
+/* ---- kasir ---- */
+.kasir-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
+@media (max-width: 780px) { .kasir-grid { grid-template-columns: 1fr; } }
+
+.search-row { margin-bottom: 10px; }
+.search-box { display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; color: var(--ink-soft); }
+.search-box input { border: none; outline: none; background: transparent; font-size: 14px; width: 100%; color: var(--ink); font-family: inherit; }
+
+.chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.chip { border: 1px solid var(--border); background: var(--card); color: var(--ink-soft); padding: 6px 12px; border-radius: 999px; font-size: 12.5px; cursor: pointer; }
+.chip.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.product-card {
+  position: relative; text-align: left; background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: transform .1s, box-shadow .1s;
+}
+.product-card:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.06); }
+.product-card:disabled { opacity: 0.5; cursor: not-allowed; }
+.p-name { font-size: 13.5px; font-weight: 500; line-height: 1.3; }
+.p-price { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: var(--green-dark); font-weight: 600; }
+.badge-out, .badge-low { position: absolute; top: 8px; right: 8px; font-size: 10px; padding: 2px 6px; border-radius: 6px; }
+.badge-out { background: var(--red); color: #fff; }
+.badge-low { background: var(--amber); color: #fff; }
+
+.cart-panel { position: sticky; top: 0; align-self: start; }
+.receipt-tape { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.receipt-tape h3 { font-family: 'Fraunces', serif; font-size: 17px; margin: 0 0 10px; }
+.cart-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; max-height: 320px; overflow-y: auto; }
+.cart-row { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 8px; border-bottom: 1px dashed var(--border); padding-bottom: 8px; }
+.cart-info { display: flex; flex-direction: column; }
+.cart-name { font-size: 13px; font-weight: 500; }
+.cart-unit { font-size: 11px; color: var(--ink-soft); font-family: 'IBM Plex Mono', monospace; }
+.qty-control { display: flex; align-items: center; gap: 6px; }
+.qty-control button { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--border); background: var(--paper); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.qty-control button:disabled { opacity: 0.4; cursor: not-allowed; }
+.cart-line-total { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; font-weight: 600; }
+.remove-btn { border: none; background: transparent; color: var(--red); cursor: pointer; padding: 4px; }
+.cart-total-row { display: flex; justify-content: space-between; align-items: center; margin: 14px 0; padding-top: 10px; border-top: 2px solid var(--ink); font-weight: 600; }
+.total-amount { font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: var(--green-dark); }
+
+.btn-primary {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--green); color: #fff; border: none; padding: 12px; border-radius: 10px;
+  font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px;
+}
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary:hover:not(:disabled) { background: var(--green-dark); }
+.btn-secondary {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--card); color: var(--ink); border: 1px solid var(--border); padding: 12px; border-radius: 10px;
+  font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.btn-secondary:hover { background: var(--paper); }
+
+/* ---- modal ---- */
+.modal-overlay { position: fixed; inset: 0; background: rgba(30,26,18,0.4); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+.modal { background: var(--card); border-radius: 14px; padding: 20px; width: 100%; max-width: 380px; max-height: 90vh; overflow-y: auto; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.modal-head h3 { font-family: 'Fraunces', serif; margin: 0; font-size: 18px; }
+.icon-btn { border: none; background: transparent; cursor: pointer; color: var(--ink-soft); padding: 4px; }
+.pay-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 10px; }
+.pay-total { font-family: 'IBM Plex Mono', monospace; font-weight: 700; }
+.field-label { font-size: 12px; color: var(--ink-soft); display: block; margin-bottom: 4px; }
+.pay-input { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 16px; font-family: 'IBM Plex Mono', monospace; outline: none; }
+.pay-input:focus { border-color: var(--green); }
+.quick-cash { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+.quick-cash button { border: 1px solid var(--border); background: var(--paper); border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer; font-family: 'IBM Plex Mono', monospace; }
+.change-row { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-weight: 600; }
+.change-amount { font-family: 'IBM Plex Mono', monospace; color: var(--green-dark); }
+.change-amount.negative { color: var(--red); }
+
+.receipt-modal { max-width: 320px; padding: 0; overflow: hidden; }
+.receipt-success-banner { display: flex; align-items: center; justify-content: center; gap: 6px; background: var(--green); color: #fff; font-size: 12.5px; font-weight: 600; padding: 8px; }
+.receipt-zigzag-top, .receipt-zigzag-bottom {
+  height: 10px; background: linear-gradient(135deg, var(--card) 50%, transparent 50%), linear-gradient(-135deg, var(--card) 50%, transparent 50%);
+  background-size: 14px 14px; background-position: bottom;
+}
+.receipt-zigzag-bottom { transform: rotate(180deg); }
+.receipt-body { padding: 18px 20px; }
+.receipt-title { font-family: 'Fraunces', serif; text-align: center; margin: 0 0 2px; font-size: 18px; color: var(--green-dark); }
+.receipt-sub { text-align: center; font-size: 11.5px; color: var(--ink-soft); margin: 0 0 12px; }
+.receipt-items { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; font-family: 'IBM Plex Mono', monospace; }
+.receipt-items li { display: flex; justify-content: space-between; }
+.receipt-line { border-top: 1px dashed var(--border); margin: 10px 0; }
+.receipt-row { display: flex; justify-content: space-between; font-size: 13px; font-family: 'IBM Plex Mono', monospace; margin-bottom: 4px; }
+.receipt-row.bold { font-weight: 700; color: var(--green-dark); }
+.receipt-thanks { text-align: center; font-size: 11.5px; color: var(--ink-soft); margin: 12px 0 0; font-style: italic; }
+.receipt-actions { display: flex; gap: 8px; margin: 0 20px 18px; }
+.receipt-actions .btn-primary { margin-top: 0; flex: 1; width: auto; }
+
+@media print {
+  body * { visibility: hidden; }
+  .receipt-modal, .receipt-modal * { visibility: visible; }
+  .receipt-modal { position: fixed; inset: 0; margin: 0; max-width: 100%; width: 100%; border-radius: 0; box-shadow: none; }
+  .modal-overlay { position: static; background: none; padding: 0; }
+  .no-print, .receipt-actions { display: none !important; }
+}
+
+/* ---- stok ---- */
+.stok-wrap { display: grid; grid-template-columns: 260px 1fr; gap: 16px; }
+@media (max-width: 780px) { .stok-wrap { grid-template-columns: 1fr; } }
+.add-form { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; align-self: start; }
+.add-form h3 { font-family: 'Fraunces', serif; margin: 0 0 4px; font-size: 16px; }
+.add-form input, .add-form select { border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; font-size: 13px; font-family: inherit; outline: none; }
+.add-form input:focus, .add-form select:focus { border-color: var(--green); }
+
+.stok-table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow-x: auto; }
+.stok-table-wrap h3 { font-family: 'Fraunces', serif; margin: 0 0 10px; font-size: 16px; }
+.stok-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.stok-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.stok-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.stok-table tr.low-row { background: rgba(201,122,43,0.06); }
+.cell-input, .cell-select { border: 1px solid transparent; background: transparent; padding: 5px 6px; border-radius: 6px; font-size: 13px; font-family: inherit; width: 100%; }
+.cell-input.num { width: 80px; font-family: 'IBM Plex Mono', monospace; }
+.cell-input:hover, .cell-select:hover, .cell-input:focus, .cell-select:focus { background: var(--paper); border-color: var(--border); outline: none; }
+.warn-icon { color: var(--amber); margin-left: 4px; vertical-align: middle; }
+.confirm-row { display: flex; gap: 6px; }
+.btn-danger-sm { background: var(--red); color: #fff; border: none; border-radius: 6px; padding: 5px 9px; font-size: 12px; cursor: pointer; }
+.btn-ghost-sm { background: transparent; border: 1px solid var(--border); border-radius: 6px; padding: 5px 9px; font-size: 12px; cursor: pointer; }
+
+/* ---- laporan ---- */
+.summary-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
+@media (max-width: 640px) { .summary-cards { grid-template-columns: 1fr; } }
+.summary-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+.summary-label { font-size: 12px; color: var(--ink-soft); }
+.summary-value { font-family: 'IBM Plex Mono', monospace; font-size: 20px; font-weight: 700; color: var(--green-dark); }
+
+.report-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+@media (max-width: 780px) { .report-columns { grid-template-columns: 1fr; } }
+.report-block { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.report-block h3 { font-family: 'Fraunces', serif; margin: 0 0 10px; font-size: 16px; }
+
+.bar-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.bar-list li { display: grid; grid-template-columns: 100px 1fr 28px; align-items: center; gap: 8px; font-size: 12.5px; }
+.bar-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-track { background: var(--paper); border-radius: 6px; height: 10px; overflow: hidden; }
+.bar-fill { background: var(--green); height: 100%; border-radius: 6px; }
+.bar-value { text-align: right; font-family: 'IBM Plex Mono', monospace; font-weight: 600; }
+
+.tx-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 340px; overflow-y: auto; }
+.tx-row-wrap { display: flex; align-items: stretch; gap: 6px; }
+.tx-row { flex: 1; display: flex; justify-content: space-between; background: var(--paper); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; cursor: pointer; }
+.tx-print-btn { border: 1px solid var(--border); border-radius: 8px; background: var(--paper); }
+.tx-print-btn:hover { background: var(--card); color: var(--green-dark); }
+.tx-total { font-family: 'IBM Plex Mono', monospace; font-weight: 600; }
+.tx-detail { list-style: none; margin: 4px 0 0; padding: 6px 10px; background: #fff; border: 1px dashed var(--border); border-radius: 8px; font-size: 12px; display: flex; flex-direction: column; gap: 4px; font-family: 'IBM Plex Mono', monospace; }
+.tx-detail li { display: flex; justify-content: space-between; }
+
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; z-index: 100; }
+.toast.error { background: var(--red); }
+.toast.success { background: var(--green-dark); }
+
+/* ---- header gear ---- */
+.header-gear { color: #fff; }
+.header-gear:hover { background: rgba(255,255,255,0.15); border-radius: 8px; }
+
+/* ---- barcode scan row ---- */
+.scan-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.scan-row .search-box { flex: 1; }
+.camera-scan-btn { display: flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--card); color: var(--ink); padding: 0 14px; border-radius: 10px; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+.camera-scan-btn:hover { background: var(--paper); }
+
+/* ---- payment method ---- */
+.pay-method-row { display: flex; gap: 6px; margin-bottom: 12px; }
+.pay-method { flex: 1; border: 1px solid var(--border); background: var(--paper); padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--ink-soft); }
+.pay-method.active { background: var(--green); border-color: var(--green); color: #fff; }
+.qris-pay-box { text-align: center; }
+.qris-pay-img { width: 100%; max-width: 220px; border-radius: 10px; border: 1px solid var(--border); margin: 0 auto 10px; display: block; }
+.qris-hint { font-size: 12px; color: var(--ink-soft); }
+
+/* ---- camera modal ---- */
+.camera-modal { max-width: 340px; }
+.camera-region { width: 100%; min-height: 220px; border-radius: 10px; overflow: hidden; background: #000; }
+.camera-error { font-size: 12.5px; color: var(--red); margin-top: 10px; line-height: 1.5; }
+
+/* ---- settings modal ---- */
+.settings-desc { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; margin: 0 0 12px; }
+.upload-box { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 1.5px dashed var(--border); border-radius: 10px; padding: 26px; cursor: pointer; color: var(--ink-soft); font-size: 13px; }
+.upload-box:hover { border-color: var(--green); color: var(--green-dark); }
+.qris-preview-wrap { text-align: center; }
+.qris-preview-img { width: 100%; max-width: 200px; border-radius: 10px; border: 1px solid var(--border); margin: 0 auto 10px; display: block; }
+.barcode-cell { font-family: 'IBM Plex Mono', monospace; width: 130px; }
+`;
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App />);
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch((err) => console.log("SW gagal:", err));
+  });
+}
+</script>
+</body>
+</html>
+
