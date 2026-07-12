@@ -8,6 +8,20 @@ Folder ini isinya:
 
 Semua data (produk, transaksi, QRIS) tersimpan di browser HP Anda sendiri (localStorage), bukan di server manapun.
 
+## Fitur yang ada
+- Kasir: transaksi, scan barcode (alat scanner atau kamera), pembayaran Tunai/QRIS/Hutang (cicilan), diskon & biaya tambahan (pajak/ongkir/kemasan), cetak struk
+- Pelanggan: data nama/alamat/no. telp, pelacakan hutang per pelanggan, catat pembayaran cicilan
+- Stok: produk lengkap dengan Harga Jual, Harga Pokok (modal), margin keuntungan otomatis, dan kelompok produk yang bisa ditambah/dihapus sendiri
+- Laporan: pendapatan, keuntungan (untung bersih), total piutang beredar, grafik produk terlaris, export ke Excel (.xlsx) dan PDF
+- Pengaturan: profil toko, upload QRIS, unduh backup data (.json), pulihkan dari file backup
+
+## Catatan tentang koneksi internet
+Aplikasi ini butuh internet saat:
+- Pertama kali dibuka (memuat React, font, dsb.)
+- Menggunakan scan kamera, atau export Laporan ke Excel/PDF (pustaka-pustaka ini dimuat on-demand dari CDN)
+
+Setelah pertama kali dibuka, transaksi/stok/laporan harian tetap bisa dipakai walau sinyal lemah/offline, tapi untuk hasil paling stabil, buka aplikasi minimal sekali saat ada koneksi setiap harinya.
+
 ## Langkah 1 — Hosting gratis
 
 Upload keempat file ini (jangan diubah namanya, biarkan sejajar di folder yang sama) ke salah satu:

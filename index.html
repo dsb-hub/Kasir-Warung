@@ -28,7 +28,7 @@
 <div id="root"></div>
 
 <script type="text/babel" data-presets="react">
-const { useState, useEffect, useMemo, useCallback, useRef } = React;
+const { useState, useEffect, useMemo, useCallback, useRef, Fragment } = React;
 
 /* ---------- inline icon set (no external icon dependency) ---------- */
 function Icon({ children, size = 16, className, style }) {
@@ -55,23 +55,34 @@ const Camera = (p) => <Icon {...p}><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2
 const ScanLine = (p) => <Icon {...p}><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><line x1="3" y1="12" x2="21" y2="12" /></Icon>;
 const Upload = (p) => <Icon {...p}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></Icon>;
 const Printer = (p) => <Icon {...p}><polyline points="6 9 6 2 18 2 18 9" /><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><rect x="6" y="14" width="12" height="8" /></Icon>;
+const FileSpreadsheet = (p) => <Icon {...p}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="8" y1="13" x2="16" y2="13" /><line x1="8" y1="17" x2="16" y2="17" /><line x1="11" y1="13" x2="11" y2="21" /></Icon>;
+const FileText = (p) => <Icon {...p}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="8" y1="13" x2="15" y2="13" /><line x1="8" y1="17" x2="12" y2="17" /></Icon>;
+const Download = (p) => <Icon {...p}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></Icon>;
+const RotateCcw = (p) => <Icon {...p}><polyline points="1 4 1 10 7 10" /><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" /></Icon>;
+const Users = (p) => <Icon {...p}><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></Icon>;
+const Wallet = (p) => <Icon {...p}><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" /><path d="M3 5v14a2 2 0 0 0 2 2h16v-5" /><path d="M18 12a2 2 0 0 0 0 4h4v-4z" /></Icon>;
+const MessageCircle = (p) => <Icon {...p}><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" /></Icon>;
 
 /* ---------- storage helpers (browser localStorage) ---------- */
 const PRODUCTS_KEY = "pos-products";
 const TX_KEY = "pos-transactions";
 const SETTINGS_KEY = "pos-settings";
+const CUSTOMERS_KEY = "pos-customers";
+const CATEGORIES_KEY = "pos-categories";
+
+const seedCategories = () => ["Sembako", "Makanan", "Minuman", "Lainnya"];
 
 const seedProducts = () => ([
-  { id: "p1", name: "Indomie Goreng", price: 3500, stock: 40, category: "Makanan", barcode: "8991002101012" },
-  { id: "p2", name: "Beras 1kg", price: 14000, stock: 25, category: "Sembako", barcode: "8991002101029" },
-  { id: "p3", name: "Gula Pasir 1kg", price: 16000, stock: 20, category: "Sembako", barcode: "8991002101036" },
-  { id: "p4", name: "Minyak Goreng 1L", price: 19000, stock: 18, category: "Sembako", barcode: "8991002101043" },
-  { id: "p5", name: "Air Mineral 600ml", price: 4000, stock: 60, category: "Minuman", barcode: "8991002101050" },
-  { id: "p6", name: "Kopi Sachet", price: 2000, stock: 50, category: "Minuman", barcode: "8991002101067" },
-  { id: "p7", name: "Teh Celup", price: 1500, stock: 45, category: "Minuman", barcode: "8991002101074" },
-  { id: "p8", name: "Telur (per butir)", price: 2500, stock: 30, category: "Sembako", barcode: "8991002101081" },
-  { id: "p9", name: "Sabun Mandi", price: 5000, stock: 15, category: "Lainnya", barcode: "8991002101098" },
-  { id: "p10", name: "Rokok", price: 25000, stock: 10, category: "Lainnya", barcode: "8991002101104" },
+  { id: "p1", name: "Indomie Goreng", price: 3500, cost: 2800, stock: 40, category: "Makanan", barcode: "8991002101012" },
+  { id: "p2", name: "Beras 1kg", price: 14000, cost: 12000, stock: 25, category: "Sembako", barcode: "8991002101029" },
+  { id: "p3", name: "Gula Pasir 1kg", price: 16000, cost: 13500, stock: 20, category: "Sembako", barcode: "8991002101036" },
+  { id: "p4", name: "Minyak Goreng 1L", price: 19000, cost: 16500, stock: 18, category: "Sembako", barcode: "8991002101043" },
+  { id: "p5", name: "Air Mineral 600ml", price: 4000, cost: 2800, stock: 60, category: "Minuman", barcode: "8991002101050" },
+  { id: "p6", name: "Kopi Sachet", price: 2000, cost: 1400, stock: 50, category: "Minuman", barcode: "8991002101067" },
+  { id: "p7", name: "Teh Celup", price: 1500, cost: 1000, stock: 45, category: "Minuman", barcode: "8991002101074" },
+  { id: "p8", name: "Telur (per butir)", price: 2500, cost: 2000, stock: 30, category: "Sembako", barcode: "8991002101081" },
+  { id: "p9", name: "Sabun Mandi", price: 5000, cost: 3800, stock: 15, category: "Lainnya", barcode: "8991002101098" },
+  { id: "p10", name: "Rokok", price: 25000, cost: 22500, stock: 10, category: "Lainnya", barcode: "8991002101104" },
 ]);
 
 async function loadJSON(key) {
@@ -105,6 +116,75 @@ const isSameDay = (iso, ref) => {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 };
 
+function formatPhoneForWa(phone) {
+  let digits = (phone || "").replace(/[^0-9]/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+  else if (!digits.startsWith("62")) digits = "62" + digits;
+  return digits;
+}
+
+function buildReceiptText(tx, settings, customer) {
+  const lines = [];
+  lines.push(`*${settings?.storeName || "Toko Saya"}*`);
+  if (settings?.storeAddress) lines.push(settings.storeAddress);
+  if (settings?.storePhone) lines.push(`Telp: ${settings.storePhone}`);
+  lines.push("");
+  lines.push(fmtDateTime(tx.date));
+  if (customer) lines.push(`Pelanggan: ${customer.name}`);
+  lines.push("");
+  tx.items.forEach((it) => {
+    lines.push(`${it.name} x${it.qty} = ${rupiah(it.price * it.qty)}`);
+  });
+  lines.push("------------------------");
+  if (tx.subtotal != null && (tx.discount || (tx.charges && (tx.charges.pajak || tx.charges.ongkir || tx.charges.kemasan)))) {
+    lines.push(`Subtotal: ${rupiah(tx.subtotal)}`);
+    if (tx.discount) lines.push(`Diskon${tx.discount.type === "persen" ? ` (${tx.discount.value}%)` : ""}: -${rupiah(tx.discount.amount)}`);
+    if (tx.charges?.pajak) lines.push(`Pajak (${tx.charges.pajak.percent}%): ${rupiah(tx.charges.pajak.amount)}`);
+    if (tx.charges?.ongkir) lines.push(`Ongkos Kirim: ${rupiah(tx.charges.ongkir.amount)}`);
+    if (tx.charges?.kemasan) lines.push(`Kemasan: ${rupiah(tx.charges.kemasan.amount)}`);
+  }
+  lines.push(`Total: ${rupiah(tx.total)}`);
+  if (tx.paymentMethod === "piutang") {
+    lines.push(`Dibayar Sekarang: ${rupiah(tx.paid)}`);
+    lines.push(`Sisa Hutang: ${rupiah(tx.remainingDebt || 0)}`);
+  } else {
+    lines.push(`Dibayar: ${rupiah(tx.paid)}`);
+    lines.push(`Kembalian: ${rupiah(tx.change)}`);
+  }
+  lines.push("");
+  lines.push("Terima kasih telah berbelanja!");
+  return lines.join("\n");
+}
+
+function groupTransactionsByPeriod(transactions, range) {
+  const groups = {};
+  transactions.forEach((tx) => {
+    const d = new Date(tx.date);
+    let key, label, sortKey;
+    if (range === "today") {
+      const hour = d.getHours();
+      key = "h" + hour;
+      label = String(hour).padStart(2, "0") + ":00";
+      sortKey = hour;
+    } else if (range === "all") {
+      key = d.getFullYear() + "-" + d.getMonth();
+      label = d.toLocaleDateString("id-ID", { month: "short", year: "numeric" });
+      sortKey = d.getFullYear() * 12 + d.getMonth();
+    } else {
+      key = d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate();
+      label = d.toLocaleDateString("id-ID", { day: "2-digit", month: "short" });
+      sortKey = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    }
+    if (!groups[key]) groups[key] = { label, revenue: 0, cost: 0, sortKey };
+    groups[key].revenue += tx.total;
+    groups[key].cost += tx.items.reduce((s, it) => s + (it.cost || 0) * it.qty, 0);
+  });
+  return Object.values(groups)
+    .sort((a, b) => a.sortKey - b.sortKey)
+    .map((g) => ({ ...g, profit: g.revenue - g.cost }));
+}
+
 const LOW_STOCK = 5;
 
 function App() {
@@ -112,21 +192,36 @@ function App() {
   const [tab, setTab] = useState("kasir");
   const [products, setProducts] = useState([]);
   const [transactions, setTransactions] = useState([]);
-  const [settings, setSettings] = useState({ qrisImage: null });
+  const [customers, setCustomers] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [settings, setSettings] = useState({ qrisImage: null, storeName: "Warung Saya", storeAddress: "", storePhone: "" });
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
     (async () => {
-      const [p, t, s] = await Promise.all([loadJSON(PRODUCTS_KEY), loadJSON(TX_KEY), loadJSON(SETTINGS_KEY)]);
+      const [p, t, s, c, cat] = await Promise.all([
+        loadJSON(PRODUCTS_KEY),
+        loadJSON(TX_KEY),
+        loadJSON(SETTINGS_KEY),
+        loadJSON(CUSTOMERS_KEY),
+        loadJSON(CATEGORIES_KEY),
+      ]);
       let initialProducts = p;
       if (!initialProducts) {
         initialProducts = seedProducts();
         await saveJSON(PRODUCTS_KEY, initialProducts);
       }
+      let initialCategories = cat;
+      if (!initialCategories) {
+        initialCategories = seedCategories();
+        await saveJSON(CATEGORIES_KEY, initialCategories);
+      }
       setProducts(initialProducts);
       setTransactions(t || []);
-      setSettings(s || { qrisImage: null });
+      setCustomers(c || []);
+      setCategories(initialCategories);
+      setSettings(s || { qrisImage: null, storeName: "Warung Saya", storeAddress: "", storePhone: "" });
       setLoading(false);
     })();
   }, []);
@@ -146,6 +241,18 @@ function App() {
     setTransactions(next);
     const ok = await saveJSON(TX_KEY, next);
     if (!ok) showToast("Gagal menyimpan data transaksi", "error");
+  }, [showToast]);
+
+  const persistCustomers = useCallback(async (next) => {
+    setCustomers(next);
+    const ok = await saveJSON(CUSTOMERS_KEY, next);
+    if (!ok) showToast("Gagal menyimpan data pelanggan", "error");
+  }, [showToast]);
+
+  const persistCategories = useCallback(async (next) => {
+    setCategories(next);
+    const ok = await saveJSON(CATEGORIES_KEY, next);
+    if (!ok) showToast("Gagal menyimpan kelompok produk", "error");
   }, [showToast]);
 
   const persistSettings = useCallback(async (next) => {
@@ -169,8 +276,8 @@ function App() {
       <style>{CSS}</style>
       <header className="pos-header">
         <div className="brand">
-          <span className="brand-mark">warung</span>
-          <span className="brand-name">Kasir</span>
+          <span className="brand-mark">kasir</span>
+          <span className="brand-name">{settings.storeName || "Warung Saya"}</span>
         </div>
         <nav className="tabs">
           <button className={tab === "kasir" ? "tab active" : "tab"} onClick={() => setTab("kasir")}>
@@ -182,8 +289,11 @@ function App() {
           <button className={tab === "laporan" ? "tab active" : "tab"} onClick={() => setTab("laporan")}>
             <BarChart3 size={16} /> Laporan
           </button>
+          <button className={tab === "pelanggan" ? "tab active" : "tab"} onClick={() => setTab("pelanggan")}>
+            <Users size={16} /> Pelanggan
+          </button>
         </nav>
-        <button className="icon-btn header-gear" onClick={() => setSettingsOpen(true)} title="Pengaturan QRIS">
+        <button className="icon-btn header-gear" onClick={() => setSettingsOpen(true)} title="Pengaturan & Backup">
           <SettingsIcon size={18} />
         </button>
       </header>
@@ -193,16 +303,27 @@ function App() {
           <KasirTab
             products={products}
             settings={settings}
+            customers={customers}
             showToast={showToast}
-            onCheckout={async (items, paid) => {
-              const total = items.reduce((s, it) => s + it.price * it.qty, 0);
+            onAddCustomer={(cust) => persistCustomers([...customers, cust])}
+            onCheckout={async (breakdown, payment) => {
+              const { items, subtotal, discount, charges, total } = breakdown;
+              const { method, paid, customerId } = payment;
+              const remainingDebt = method === "piutang" ? Math.max(0, total - paid) : 0;
               const tx = {
                 id: "tx-" + Date.now(),
                 date: new Date().toISOString(),
                 items,
+                subtotal,
+                discount,
+                charges,
                 total,
+                paymentMethod: method,
+                customerId: customerId || null,
                 paid,
-                change: paid - total,
+                change: method === "tunai" ? Math.max(0, paid - total) : 0,
+                remainingDebt,
+                payments: [],
               };
               const nextTx = [tx, ...transactions];
               const nextProducts = products.map((p) => {
@@ -218,21 +339,75 @@ function App() {
         {tab === "stok" && (
           <StokTab
             products={products}
+            categories={categories}
             onAdd={(prod) => persistProducts([...products, prod])}
             onUpdate={(id, patch) => persistProducts(products.map((p) => (p.id === id ? { ...p, ...patch } : p)))}
             onDelete={(id) => persistProducts(products.filter((p) => p.id !== id))}
+            onAddCategory={(name) => persistCategories([...categories, name])}
+            onDeleteCategory={async (name, replacement) => {
+              if (replacement) {
+                await persistProducts(products.map((p) => (p.category === name ? { ...p, category: replacement } : p)));
+              }
+              await persistCategories(categories.filter((c) => c !== name));
+            }}
             showToast={showToast}
           />
         )}
-        {tab === "laporan" && <LaporanTab transactions={transactions} />}
+        {tab === "laporan" && <LaporanTab transactions={transactions} settings={settings} customers={customers} />}
+        {tab === "pelanggan" && (
+          <PelangganTab
+            customers={customers}
+            transactions={transactions}
+            showToast={showToast}
+            onAdd={(cust) => persistCustomers([...customers, cust])}
+            onUpdate={(id, patch) => persistCustomers(customers.map((c) => (c.id === id ? { ...c, ...patch } : c)))}
+            onDelete={(id) => persistCustomers(customers.filter((c) => c.id !== id))}
+            onApplyPayment={async (customerId, amount) => {
+              let remainingPay = amount;
+              const unpaidSorted = transactions
+                .filter((tx) => tx.customerId === customerId && tx.remainingDebt > 0)
+                .sort((a, b) => new Date(a.date) - new Date(b.date));
+              const updates = {};
+              for (const tx of unpaidSorted) {
+                if (remainingPay <= 0) break;
+                const pay = Math.min(remainingPay, tx.remainingDebt);
+                updates[tx.id] = pay;
+                remainingPay -= pay;
+              }
+              const paymentDate = new Date().toISOString();
+              const nextTx = transactions.map((tx) => {
+                if (!updates[tx.id]) return tx;
+                const pay = updates[tx.id];
+                return {
+                  ...tx,
+                  remainingDebt: Math.max(0, tx.remainingDebt - pay),
+                  payments: [...(tx.payments || []), { id: "p-" + Date.now() + Math.random().toString(36).slice(2, 7), date: paymentDate, amount: pay }],
+                };
+              });
+              await persistTransactions(nextTx);
+            }}
+          />
+        )}
       </main>
 
       {toast && <div className={"toast " + toast.kind}>{toast.msg}</div>}
       {settingsOpen && (
         <SettingsModal
           settings={settings}
+          products={products}
+          transactions={transactions}
+          customers={customers}
+          categories={categories}
+          showToast={showToast}
           onClose={() => setSettingsOpen(false)}
           onSave={(next) => persistSettings(next)}
+          onRestore={async (backup) => {
+            if (Array.isArray(backup.products)) await persistProducts(backup.products);
+            if (Array.isArray(backup.transactions)) await persistTransactions(backup.transactions);
+            if (Array.isArray(backup.customers)) await persistCustomers(backup.customers);
+            if (Array.isArray(backup.categories)) await persistCategories(backup.categories);
+            if (backup.settings) await persistSettings(backup.settings);
+          }}
         />
       )}
     </div>
@@ -240,7 +415,7 @@ function App() {
 }
 
 // ================= KASIR =================
-function KasirTab({ products, settings, showToast, onCheckout }) {
+function KasirTab({ products, settings, customers, showToast, onAddCustomer, onCheckout }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Semua");
   const [cart, setCart] = useState([]);
@@ -249,6 +424,13 @@ function KasirTab({ products, settings, showToast, onCheckout }) {
   const [barcodeVal, setBarcodeVal] = useState("");
   const [cameraOpen, setCameraOpen] = useState(false);
   const barcodeRef = useRef(null);
+
+  const [discount, setDiscount] = useState({ enabled: false, type: "nominal", value: "" });
+  const [charges, setCharges] = useState({
+    pajak: { enabled: false, percent: "11" },
+    ongkir: { enabled: false, amount: "" },
+    kemasan: { enabled: false, amount: "" },
+  });
 
   const categories = useMemo(() => ["Semua", ...Array.from(new Set(products.map((p) => p.category)))], [products]);
 
@@ -268,7 +450,7 @@ function KasirTab({ products, settings, showToast, onCheckout }) {
         if (existing.qty >= p.stock) return prev;
         return prev.map((it) => (it.productId === p.id ? { ...it, qty: it.qty + 1 } : it));
       }
-      return [...prev, { productId: p.id, name: p.name, price: p.price, qty: 1, stock: p.stock }];
+      return [...prev, { productId: p.id, name: p.name, price: p.price, cost: p.cost || 0, qty: 1, stock: p.stock }];
     });
   };
 
@@ -306,12 +488,46 @@ function KasirTab({ products, settings, showToast, onCheckout }) {
     barcodeRef.current?.focus();
   };
 
-  const total = cart.reduce((s, it) => s + it.price * it.qty, 0);
+  const subtotal = cart.reduce((s, it) => s + it.price * it.qty, 0);
 
-  const handleConfirm = async (paid) => {
-    const tx = await onCheckout(cart, paid);
+  const discountAmount = useMemo(() => {
+    if (!discount.enabled) return 0;
+    const v = Number(discount.value) || 0;
+    const raw = discount.type === "persen" ? (subtotal * v) / 100 : v;
+    return Math.max(0, Math.min(raw, subtotal));
+  }, [discount, subtotal]);
+
+  const afterDiscount = subtotal - discountAmount;
+  const pajakAmount = charges.pajak.enabled ? (afterDiscount * (Number(charges.pajak.percent) || 0)) / 100 : 0;
+  const ongkirAmount = charges.ongkir.enabled ? Number(charges.ongkir.amount) || 0 : 0;
+  const kemasanAmount = charges.kemasan.enabled ? Number(charges.kemasan.amount) || 0 : 0;
+  const total = afterDiscount + pajakAmount + ongkirAmount + kemasanAmount;
+
+  const resetAdjustments = () => {
+    setDiscount({ enabled: false, type: "nominal", value: "" });
+    setCharges({
+      pajak: { enabled: false, percent: "11" },
+      ongkir: { enabled: false, amount: "" },
+      kemasan: { enabled: false, amount: "" },
+    });
+  };
+
+  const handleConfirm = async (payment) => {
+    const breakdown = {
+      items: cart,
+      subtotal,
+      discount: discount.enabled ? { type: discount.type, value: Number(discount.value) || 0, amount: discountAmount } : null,
+      charges: {
+        pajak: charges.pajak.enabled ? { percent: Number(charges.pajak.percent) || 0, amount: pajakAmount } : null,
+        ongkir: charges.ongkir.enabled ? { amount: ongkirAmount } : null,
+        kemasan: charges.kemasan.enabled ? { amount: kemasanAmount } : null,
+      },
+      total,
+    };
+    const tx = await onCheckout(breakdown, payment);
     setReceipt(tx);
     setCart([]);
+    resetAdjustments();
     setCheckoutOpen(false);
   };
 
@@ -379,6 +595,120 @@ function KasirTab({ products, settings, showToast, onCheckout }) {
               </li>
             ))}
           </ul>
+
+          {cart.length > 0 && (
+            <div className="cart-adjustments">
+              <div className="adj-row">
+                <label className="adj-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={discount.enabled}
+                    onChange={(e) => setDiscount({ ...discount, enabled: e.target.checked })}
+                  />
+                  Diskon
+                </label>
+                {discount.enabled && (
+                  <div className="adj-input-group">
+                    <select value={discount.type} onChange={(e) => setDiscount({ ...discount, type: e.target.value })}>
+                      <option value="nominal">Rp</option>
+                      <option value="persen">%</option>
+                    </select>
+                    <input
+                      inputMode="numeric"
+                      placeholder="0"
+                      value={discount.value}
+                      onChange={(e) => setDiscount({ ...discount, value: e.target.value.replace(/[^0-9]/g, "") })}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div className="adj-row">
+                <label className="adj-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={charges.pajak.enabled}
+                    onChange={(e) => setCharges({ ...charges, pajak: { ...charges.pajak, enabled: e.target.checked } })}
+                  />
+                  Pajak
+                </label>
+                {charges.pajak.enabled && (
+                  <div className="adj-input-group">
+                    <input
+                      inputMode="numeric"
+                      placeholder="11"
+                      value={charges.pajak.percent}
+                      onChange={(e) => setCharges({ ...charges, pajak: { ...charges.pajak, percent: e.target.value.replace(/[^0-9]/g, "") } })}
+                    />
+                    <span className="adj-suffix">%</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="adj-row">
+                <label className="adj-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={charges.ongkir.enabled}
+                    onChange={(e) => setCharges({ ...charges, ongkir: { ...charges.ongkir, enabled: e.target.checked } })}
+                  />
+                  Ongkos Kirim
+                </label>
+                {charges.ongkir.enabled && (
+                  <div className="adj-input-group">
+                    <span className="adj-prefix">Rp</span>
+                    <input
+                      inputMode="numeric"
+                      placeholder="0"
+                      value={charges.ongkir.amount}
+                      onChange={(e) => setCharges({ ...charges, ongkir: { ...charges.ongkir, amount: e.target.value.replace(/[^0-9]/g, "") } })}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div className="adj-row">
+                <label className="adj-checkbox">
+                  <input
+                    type="checkbox"
+                    checked={charges.kemasan.enabled}
+                    onChange={(e) => setCharges({ ...charges, kemasan: { ...charges.kemasan, enabled: e.target.checked } })}
+                  />
+                  Kemasan
+                </label>
+                {charges.kemasan.enabled && (
+                  <div className="adj-input-group">
+                    <span className="adj-prefix">Rp</span>
+                    <input
+                      inputMode="numeric"
+                      placeholder="0"
+                      value={charges.kemasan.amount}
+                      onChange={(e) => setCharges({ ...charges, kemasan: { ...charges.kemasan, amount: e.target.value.replace(/[^0-9]/g, "") } })}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {cart.length > 0 && (
+            <div className="cart-breakdown">
+              <div className="cart-subtotal-row"><span>Subtotal</span><span>{rupiah(subtotal)}</span></div>
+              {discount.enabled && discountAmount > 0 && (
+                <div className="cart-subtotal-row discount"><span>Diskon</span><span>-{rupiah(discountAmount)}</span></div>
+              )}
+              {charges.pajak.enabled && pajakAmount > 0 && (
+                <div className="cart-subtotal-row"><span>Pajak ({charges.pajak.percent || 0}%)</span><span>{rupiah(pajakAmount)}</span></div>
+              )}
+              {charges.ongkir.enabled && ongkirAmount > 0 && (
+                <div className="cart-subtotal-row"><span>Ongkos Kirim</span><span>{rupiah(ongkirAmount)}</span></div>
+              )}
+              {charges.kemasan.enabled && kemasanAmount > 0 && (
+                <div className="cart-subtotal-row"><span>Kemasan</span><span>{rupiah(kemasanAmount)}</span></div>
+              )}
+            </div>
+          )}
+
           <div className="cart-total-row">
             <span>Total</span>
             <span className="total-amount">{rupiah(total)}</span>
@@ -393,11 +723,14 @@ function KasirTab({ products, settings, showToast, onCheckout }) {
         <CheckoutModal
           total={total}
           qrisImage={settings?.qrisImage}
+          customers={customers}
+          onAddCustomer={onAddCustomer}
+          showToast={showToast}
           onClose={() => setCheckoutOpen(false)}
           onConfirm={handleConfirm}
         />
       )}
-      {receipt && <ReceiptModal tx={receipt} onClose={() => setReceipt(null)} />}
+      {receipt && <ReceiptModal tx={receipt} settings={settings} customers={customers} onClose={() => setReceipt(null)} />}
       {cameraOpen && (
         <CameraScanModal
           onClose={() => setCameraOpen(false)}
@@ -411,12 +744,35 @@ function KasirTab({ products, settings, showToast, onCheckout }) {
   );
 }
 
-function CheckoutModal({ total, qrisImage, onClose, onConfirm }) {
+function CheckoutModal({ total, qrisImage, customers, onAddCustomer, showToast, onClose, onConfirm }) {
   const [method, setMethod] = useState("tunai");
   const [paidStr, setPaidStr] = useState("");
   const paid = Number(paidStr.replace(/[^0-9]/g, "")) || 0;
   const change = paid - total;
   const canConfirmCash = paid >= total;
+
+  const [customerId, setCustomerId] = useState("");
+  const [showNewCustomer, setShowNewCustomer] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newPhone, setNewPhone] = useState("");
+  const [newAddress, setNewAddress] = useState("");
+  const [dpStr, setDpStr] = useState("");
+  const dp = Number(dpStr.replace(/[^0-9]/g, "")) || 0;
+  const sisaHutang = Math.max(0, total - dp);
+  const canConfirmPiutang = !!customerId && dp >= 0 && dp <= total;
+
+  const addCustomerQuick = () => {
+    const name = newName.trim();
+    if (!name) return showToast("Nama pelanggan tidak boleh kosong", "error");
+    const cust = { id: "c-" + Date.now(), name, phone: newPhone.trim(), address: newAddress.trim(), createdAt: new Date().toISOString() };
+    onAddCustomer(cust);
+    setCustomerId(cust.id);
+    setShowNewCustomer(false);
+    setNewName("");
+    setNewPhone("");
+    setNewAddress("");
+    showToast("Pelanggan ditambahkan", "success");
+  };
 
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -428,6 +784,7 @@ function CheckoutModal({ total, qrisImage, onClose, onConfirm }) {
         <div className="pay-method-row">
           <button className={method === "tunai" ? "pay-method active" : "pay-method"} onClick={() => setMethod("tunai")}>Tunai</button>
           <button className={method === "qris" ? "pay-method active" : "pay-method"} onClick={() => setMethod("qris")}>QRIS</button>
+          <button className={method === "piutang" ? "pay-method active" : "pay-method"} onClick={() => setMethod("piutang")}>Hutang</button>
         </div>
         <div className="modal-body">
           <div className="pay-row">
@@ -473,14 +830,62 @@ function CheckoutModal({ total, qrisImage, onClose, onConfirm }) {
               <p className="empty-note">Belum ada QRIS tersimpan. Atur lewat ikon gear di pojok kanan atas.</p>
             )
           )}
+
+          {method === "piutang" && (
+            <div className="piutang-box">
+              <label className="field-label">Pelanggan</label>
+              {!showNewCustomer ? (
+                <>
+                  <select className="pay-select" value={customerId} onChange={(e) => setCustomerId(e.target.value)}>
+                    <option value="">— Pilih pelanggan —</option>
+                    {customers.map((c) => (
+                      <option key={c.id} value={c.id}>{c.name}{c.phone ? ` (${c.phone})` : ""}</option>
+                    ))}
+                  </select>
+                  <button type="button" className="link-btn" onClick={() => setShowNewCustomer(true)}>
+                    + Tambah pelanggan baru
+                  </button>
+                </>
+              ) : (
+                <div className="new-customer-form">
+                  <input placeholder="Nama pelanggan" value={newName} onChange={(e) => setNewName(e.target.value)} />
+                  <input placeholder="No. Telepon (opsional)" value={newPhone} onChange={(e) => setNewPhone(e.target.value)} />
+                  <input placeholder="Alamat (opsional)" value={newAddress} onChange={(e) => setNewAddress(e.target.value)} />
+                  <div className="new-customer-actions">
+                    <button type="button" className="btn-ghost-sm" onClick={() => setShowNewCustomer(false)}>Batal</button>
+                    <button type="button" className="btn-danger-sm confirm-add" onClick={addCustomerQuick}>Simpan</button>
+                  </div>
+                </div>
+              )}
+
+              <label className="field-label" style={{ marginTop: 12 }}>Dibayar Sekarang (opsional)</label>
+              <input
+                className="pay-input"
+                inputMode="numeric"
+                placeholder="0 jika belum bayar sama sekali"
+                value={dpStr}
+                onChange={(e) => setDpStr(e.target.value)}
+              />
+              <div className="pay-row change-row">
+                <span>Sisa Hutang</span>
+                <span className="change-amount negative">{rupiah(sisaHutang)}</span>
+              </div>
+            </div>
+          )}
         </div>
-        {method === "tunai" ? (
-          <button className="btn-primary" disabled={!canConfirmCash} onClick={() => onConfirm(paid)}>
+        {method === "tunai" && (
+          <button className="btn-primary" disabled={!canConfirmCash} onClick={() => onConfirm({ method: "tunai", paid, customerId: null })}>
             <Check size={16} /> Konfirmasi Bayar
           </button>
-        ) : (
-          <button className="btn-primary" disabled={!qrisImage} onClick={() => onConfirm(total)}>
+        )}
+        {method === "qris" && (
+          <button className="btn-primary" disabled={!qrisImage} onClick={() => onConfirm({ method: "qris", paid: total, customerId: null })}>
             <Check size={16} /> Tandai Sudah Dibayar
+          </button>
+        )}
+        {method === "piutang" && (
+          <button className="btn-primary" disabled={!canConfirmPiutang} onClick={() => onConfirm({ method: "piutang", paid: dp, customerId })}>
+            <Wallet size={16} /> Catat Sebagai Hutang
           </button>
         )}
       </div>
@@ -488,7 +893,9 @@ function CheckoutModal({ total, qrisImage, onClose, onConfirm }) {
   );
 }
 
-function ReceiptModal({ tx, onClose, variant = "success" }) {
+function ReceiptModal({ tx, onClose, variant = "success", settings, customers }) {
+  const customer = customers?.find((c) => c.id === tx.customerId);
+  const methodLabel = tx.paymentMethod === "qris" ? "QRIS" : tx.paymentMethod === "piutang" ? "Hutang" : "Tunai";
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal receipt-modal" onClick={(e) => e.stopPropagation()}>
@@ -497,8 +904,15 @@ function ReceiptModal({ tx, onClose, variant = "success" }) {
         </div>
         <div className="receipt-zigzag-top" />
         <div className="receipt-body">
-          <h3 className="receipt-title">Toko Saya</h3>
-          <p className="receipt-sub">{fmtDateTime(tx.date)}</p>
+          <h3 className="receipt-title">{settings?.storeName || "Toko Saya"}</h3>
+          {(settings?.storeAddress || settings?.storePhone) && (
+            <div className="receipt-shop-info">
+              {settings?.storeAddress && <p>{settings.storeAddress}</p>}
+              {settings?.storePhone && <p>Telp: {settings.storePhone}</p>}
+            </div>
+          )}
+          <p className="receipt-sub">{fmtDateTime(tx.date)} &middot; {methodLabel}</p>
+          {customer && <p className="receipt-sub">Pelanggan: {customer.name}</p>}
           <ul className="receipt-items">
             {tx.items.map((it) => (
               <li key={it.productId}>
@@ -508,16 +922,56 @@ function ReceiptModal({ tx, onClose, variant = "success" }) {
             ))}
           </ul>
           <div className="receipt-line" />
+          {tx.subtotal != null && (tx.discount || (tx.charges && (tx.charges.pajak || tx.charges.ongkir || tx.charges.kemasan))) && (
+            <>
+              <div className="receipt-row"><span>Subtotal</span><span>{rupiah(tx.subtotal)}</span></div>
+              {tx.discount && (
+                <div className="receipt-row"><span>Diskon{tx.discount.type === "persen" ? ` (${tx.discount.value}%)` : ""}</span><span>-{rupiah(tx.discount.amount)}</span></div>
+              )}
+              {tx.charges?.pajak && (
+                <div className="receipt-row"><span>Pajak ({tx.charges.pajak.percent}%)</span><span>{rupiah(tx.charges.pajak.amount)}</span></div>
+              )}
+              {tx.charges?.ongkir && (
+                <div className="receipt-row"><span>Ongkos Kirim</span><span>{rupiah(tx.charges.ongkir.amount)}</span></div>
+              )}
+              {tx.charges?.kemasan && (
+                <div className="receipt-row"><span>Kemasan</span><span>{rupiah(tx.charges.kemasan.amount)}</span></div>
+              )}
+              <div className="receipt-line" />
+            </>
+          )}
           <div className="receipt-row"><span>Total</span><span>{rupiah(tx.total)}</span></div>
-          <div className="receipt-row"><span>Dibayar</span><span>{rupiah(tx.paid)}</span></div>
-          <div className="receipt-row bold"><span>Kembalian</span><span>{rupiah(tx.change)}</span></div>
+          {tx.paymentMethod === "piutang" ? (
+            <>
+              <div className="receipt-row"><span>Dibayar Sekarang</span><span>{rupiah(tx.paid)}</span></div>
+              <div className="receipt-row bold"><span>Sisa Hutang</span><span>{rupiah(tx.remainingDebt)}</span></div>
+            </>
+          ) : (
+            <>
+              <div className="receipt-row"><span>Dibayar</span><span>{rupiah(tx.paid)}</span></div>
+              <div className="receipt-row bold"><span>Kembalian</span><span>{rupiah(tx.change)}</span></div>
+            </>
+          )}
           <p className="receipt-thanks">Terima kasih telah berbelanja!</p>
         </div>
         <div className="receipt-zigzag-bottom" />
-        <div className="receipt-actions">
+        <div className="receipt-actions-row">
           <button className="btn-secondary" onClick={() => window.print()}>
-            <Printer size={16} /> Cetak Struk
+            <Printer size={16} /> Cetak
           </button>
+          <button
+            className="btn-whatsapp"
+            onClick={() => {
+              const text = buildReceiptText(tx, settings, customer);
+              const phone = customer?.phone ? formatPhoneForWa(customer.phone) : "";
+              const url = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+              window.open(url, "_blank");
+            }}
+          >
+            <MessageCircle size={16} /> WhatsApp
+          </button>
+        </div>
+        <div className="receipt-actions">
           <button className="btn-primary" onClick={onClose}>Selesai</button>
         </div>
       </div>
@@ -600,8 +1054,13 @@ function CameraScanModal({ onClose, onDetected }) {
   );
 }
 
-function SettingsModal({ settings, onClose, onSave }) {
+function SettingsModal({ settings, products, transactions, customers, categories, showToast, onClose, onSave, onRestore }) {
   const [preview, setPreview] = useState(settings?.qrisImage || null);
+  const [storeName, setStoreName] = useState(settings?.storeName || "");
+  const [storeAddress, setStoreAddress] = useState(settings?.storeAddress || "");
+  const [storePhone, setStorePhone] = useState(settings?.storePhone || "");
+  const [restoring, setRestoring] = useState(false);
+  const fileInputRef = useRef(null);
 
   const handleFile = (file) => {
     if (!file) return;
@@ -611,18 +1070,95 @@ function SettingsModal({ settings, onClose, onSave }) {
   };
 
   const save = async () => {
-    await onSave({ ...settings, qrisImage: preview });
+    await onSave({
+      ...settings,
+      qrisImage: preview,
+      storeName: storeName.trim() || "Warung Saya",
+      storeAddress: storeAddress.trim(),
+      storePhone: storePhone.trim(),
+    });
     onClose();
+  };
+
+  const downloadBackup = () => {
+    const backup = {
+      exportedAt: new Date().toISOString(),
+      products,
+      transactions,
+      customers,
+      categories,
+      settings,
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const dateStr = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `kasir-warung-backup-${dateStr}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("Backup berhasil diunduh", "success");
+  };
+
+  const restoreBackup = (file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!Array.isArray(parsed.products) && !Array.isArray(parsed.transactions)) {
+          throw new Error("format tidak dikenali");
+        }
+        const ok = window.confirm(
+          "Memulihkan backup akan MENIMPA seluruh data produk, transaksi, dan pengaturan saat ini. Lanjutkan?"
+        );
+        if (!ok) return;
+        setRestoring(true);
+        await onRestore(parsed);
+        showToast("Data berhasil dipulihkan", "success");
+        onClose();
+      } catch (err) {
+        showToast("File backup tidak valid", "error");
+      } finally {
+        setRestoring(false);
+      }
+    };
+    reader.readAsText(file);
   };
 
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
-          <h3>Pengaturan QRIS</h3>
+          <h3>Pengaturan</h3>
           <button className="icon-btn" onClick={onClose}><X size={18} /></button>
         </div>
         <div className="modal-body">
+          <h4 className="settings-subtitle">Profil Toko</h4>
+          <p className="settings-desc">Muncul di header aplikasi dan di bagian atas struk.</p>
+          <div className="profile-fields">
+            <input
+              placeholder="Nama warung/toko"
+              value={storeName}
+              onChange={(e) => setStoreName(e.target.value)}
+            />
+            <input
+              placeholder="Alamat (opsional)"
+              value={storeAddress}
+              onChange={(e) => setStoreAddress(e.target.value)}
+            />
+            <input
+              placeholder="No. Telepon (opsional)"
+              value={storePhone}
+              onChange={(e) => setStorePhone(e.target.value)}
+            />
+          </div>
+
+          <div className="settings-divider" />
+
+          <h4 className="settings-subtitle">QRIS Pembayaran</h4>
           <p className="settings-desc">
             Upload gambar QRIS statis milik toko Anda (dari aplikasi bank/e-wallet). Kode ini akan ditampilkan saat pelanggan memilih bayar QRIS di kasir.
           </p>
@@ -638,6 +1174,28 @@ function SettingsModal({ settings, onClose, onSave }) {
               <input type="file" accept="image/*" hidden onChange={(e) => handleFile(e.target.files?.[0])} />
             </label>
           )}
+
+          <div className="settings-divider" />
+
+          <h4 className="settings-subtitle">Backup &amp; Pulihkan Data</h4>
+          <p className="settings-desc">
+            Data tersimpan hanya di perangkat ini. Unduh backup secara berkala supaya tidak hilang, dan simpan filenya di tempat aman (Google Drive/email Anda sendiri).
+          </p>
+          <div className="backup-actions">
+            <button type="button" className="btn-secondary" onClick={downloadBackup}>
+              <Download size={16} /> Unduh Backup
+            </button>
+            <button type="button" className="btn-secondary" disabled={restoring} onClick={() => fileInputRef.current?.click()}>
+              {restoring ? <Loader2 className="spin" size={16} /> : <RotateCcw size={16} />} Pulihkan Backup
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={(e) => restoreBackup(e.target.files?.[0])}
+            />
+          </div>
         </div>
         <button className="btn-primary" onClick={save}>
           <Check size={16} /> Simpan
@@ -648,42 +1206,99 @@ function SettingsModal({ settings, onClose, onSave }) {
 }
 
 // ================= STOK =================
-function StokTab({ products, onAdd, onUpdate, onDelete, showToast }) {
-  const [form, setForm] = useState({ name: "", price: "", stock: "", category: "Sembako", barcode: "" });
+function StokTab({ products, categories, onAdd, onUpdate, onDelete, onAddCategory, onDeleteCategory, showToast }) {
+  const [form, setForm] = useState({ name: "", price: "", cost: "", stock: "", category: categories?.[0] || "", barcode: "" });
   const [confirmDelete, setConfirmDelete] = useState(null);
+  const [newCategory, setNewCategory] = useState("");
+  const [deletingCategory, setDeletingCategory] = useState(null);
 
   const sorted = useMemo(() => [...products].sort((a, b) => a.name.localeCompare(b.name)), [products]);
+
+  const productCountByCategory = useMemo(() => {
+    const map = {};
+    products.forEach((p) => { map[p.category] = (map[p.category] || 0) + 1; });
+    return map;
+  }, [products]);
 
   const submit = (e) => {
     e.preventDefault();
     const name = form.name.trim();
     const price = Number(form.price);
+    const cost = form.cost === "" ? 0 : Number(form.cost);
     const stock = Number(form.stock);
     const barcode = form.barcode.trim();
     if (!name) return showToast("Nama produk tidak boleh kosong", "error");
-    if (!(price > 0)) return showToast("Harga harus lebih dari 0", "error");
+    if (!(price > 0)) return showToast("Harga jual harus lebih dari 0", "error");
+    if (!(cost >= 0)) return showToast("Harga pokok tidak boleh negatif", "error");
     if (!(stock >= 0)) return showToast("Stok tidak boleh negatif", "error");
     if (barcode && products.some((p) => p.barcode === barcode)) {
       return showToast("Barcode sudah dipakai produk lain", "error");
     }
-    onAdd({ id: "p-" + Date.now(), name, price, stock, category: form.category, barcode: barcode || null });
-    setForm({ name: "", price: "", stock: "", category: form.category, barcode: "" });
+    onAdd({ id: "p-" + Date.now(), name, price, cost, stock, category: form.category || categories[0], barcode: barcode || null });
+    setForm({ name: "", price: "", cost: "", stock: "", category: form.category, barcode: "" });
     showToast("Produk ditambahkan", "success");
+  };
+
+  const addCategory = (e) => {
+    e.preventDefault();
+    const name = newCategory.trim();
+    if (!name) return showToast("Nama kelompok tidak boleh kosong", "error");
+    if (categories.some((c) => c.toLowerCase() === name.toLowerCase())) {
+      return showToast("Kelompok itu sudah ada", "error");
+    }
+    onAddCategory(name);
+    setNewCategory("");
+    showToast("Kelompok ditambahkan", "success");
+  };
+
+  const requestDeleteCategory = (name) => {
+    if (categories.length <= 1) {
+      return showToast("Minimal harus ada 1 kelompok produk", "error");
+    }
+    const count = productCountByCategory[name] || 0;
+    if (count === 0) {
+      onDeleteCategory(name, null);
+      showToast("Kelompok dihapus", "success");
+    } else {
+      setDeletingCategory(name);
+    }
   };
 
   return (
     <div className="stok-wrap">
+      <div className="stok-left-col">
       <form className="add-form" onSubmit={submit}>
         <h3>Tambah Produk</h3>
         <input placeholder="Nama produk" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-        <input placeholder="Harga" inputMode="numeric" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value.replace(/[^0-9]/g, "") })} />
+        <input placeholder="Harga Jual" inputMode="numeric" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value.replace(/[^0-9]/g, "") })} />
+        <input placeholder="Harga Pokok (modal)" inputMode="numeric" value={form.cost} onChange={(e) => setForm({ ...form, cost: e.target.value.replace(/[^0-9]/g, "") })} />
         <input placeholder="Stok" inputMode="numeric" value={form.stock} onChange={(e) => setForm({ ...form, stock: e.target.value.replace(/[^0-9]/g, "") })} />
         <input placeholder="Barcode (opsional)" value={form.barcode} onChange={(e) => setForm({ ...form, barcode: e.target.value })} />
         <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-          {["Sembako", "Makanan", "Minuman", "Lainnya"].map((c) => <option key={c}>{c}</option>)}
+          {categories.map((c) => <option key={c}>{c}</option>)}
         </select>
         <button type="submit" className="btn-primary"><Plus size={16} /> Tambah</button>
       </form>
+
+      <div className="category-manager">
+        <h3>Kelompok Produk</h3>
+        <form className="category-add-row" onSubmit={addCategory}>
+          <input placeholder="Nama kelompok baru" value={newCategory} onChange={(e) => setNewCategory(e.target.value)} />
+          <button type="submit" className="btn-ghost-sm"><Plus size={13} /> Tambah</button>
+        </form>
+        <ul className="category-list">
+          {categories.map((c) => (
+            <li key={c} className="category-chip-row">
+              <span className="category-chip-name">{c}</span>
+              <span className="category-chip-count">{productCountByCategory[c] || 0} produk</span>
+              <button className="icon-btn" title="Hapus kelompok" onClick={() => requestDeleteCategory(c)}>
+                <Trash2 size={13} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      </div>
 
       <div className="stok-table-wrap">
         <h3>Daftar Produk ({products.length})</h3>
@@ -691,10 +1306,13 @@ function StokTab({ products, onAdd, onUpdate, onDelete, showToast }) {
         {sorted.length > 0 && (
           <table className="stok-table">
             <thead>
-              <tr><th>Nama</th><th>Barcode</th><th>Kategori</th><th>Harga</th><th>Stok</th><th></th></tr>
+              <tr><th>Nama</th><th>Barcode</th><th>Kategori</th><th>Jual</th><th>Pokok</th><th>Margin</th><th>Stok</th><th></th></tr>
             </thead>
             <tbody>
-              {sorted.map((p) => (
+              {sorted.map((p) => {
+                const margin = p.price - (p.cost || 0);
+                const marginPct = p.price > 0 ? Math.round((margin / p.price) * 100) : 0;
+                return (
                 <tr key={p.id} className={p.stock <= LOW_STOCK ? "low-row" : ""}>
                   <td>
                     <input className="cell-input" value={p.name} onChange={(e) => onUpdate(p.id, { name: e.target.value })} />
@@ -709,7 +1327,7 @@ function StokTab({ products, onAdd, onUpdate, onDelete, showToast }) {
                   </td>
                   <td>
                     <select className="cell-select" value={p.category} onChange={(e) => onUpdate(p.id, { category: e.target.value })}>
-                      {["Sembako", "Makanan", "Minuman", "Lainnya"].map((c) => <option key={c}>{c}</option>)}
+                      {categories.map((c) => <option key={c}>{c}</option>)}
                     </select>
                   </td>
                   <td>
@@ -719,6 +1337,19 @@ function StokTab({ products, onAdd, onUpdate, onDelete, showToast }) {
                       value={p.price}
                       onChange={(e) => onUpdate(p.id, { price: Number(e.target.value.replace(/[^0-9]/g, "")) || 0 })}
                     />
+                  </td>
+                  <td>
+                    <input
+                      className="cell-input num"
+                      inputMode="numeric"
+                      value={p.cost || 0}
+                      onChange={(e) => onUpdate(p.id, { cost: Number(e.target.value.replace(/[^0-9]/g, "")) || 0 })}
+                    />
+                  </td>
+                  <td>
+                    <span className={margin > 0 ? "margin-pill positive" : "margin-pill negative"}>
+                      {rupiah(margin)} ({marginPct}%)
+                    </span>
                   </td>
                   <td>
                     <input
@@ -740,20 +1371,274 @@ function StokTab({ products, onAdd, onUpdate, onDelete, showToast }) {
                     )}
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         )}
+      </div>
+
+      {deletingCategory && (
+        <MoveCategoryModal
+          category={deletingCategory}
+          count={productCountByCategory[deletingCategory] || 0}
+          otherCategories={categories.filter((c) => c !== deletingCategory)}
+          onClose={() => setDeletingCategory(null)}
+          onConfirm={(replacement) => {
+            onDeleteCategory(deletingCategory, replacement);
+            showToast("Kelompok dihapus, produk dipindahkan ke " + replacement, "success");
+            setDeletingCategory(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function MoveCategoryModal({ category, count, otherCategories, onClose, onConfirm }) {
+  const [target, setTarget] = useState(otherCategories[0] || "");
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <h3>Hapus Kelompok "{category}"</h3>
+          <button className="icon-btn" onClick={onClose}><X size={18} /></button>
+        </div>
+        <div className="modal-body">
+          <p className="settings-desc">
+            Ada {count} produk di kelompok ini. Pilih kelompok pengganti — semua produk tersebut akan otomatis dipindahkan ke kelompok yang Anda pilih.
+          </p>
+          <label className="field-label">Pindahkan ke</label>
+          <select className="pay-select" value={target} onChange={(e) => setTarget(e.target.value)}>
+            {otherCategories.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </div>
+        <button className="btn-primary" disabled={!target} onClick={() => onConfirm(target)}>
+          <Check size={16} /> Pindahkan &amp; Hapus Kelompok
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ================= PELANGGAN =================
+function PelangganTab({ customers, transactions, showToast, onAdd, onUpdate, onDelete, onApplyPayment }) {
+  const [form, setForm] = useState({ name: "", phone: "", address: "" });
+  const [confirmDelete, setConfirmDelete] = useState(null);
+  const [payModalCustomer, setPayModalCustomer] = useState(null);
+  const [expandedId, setExpandedId] = useState(null);
+
+  const sorted = useMemo(() => [...customers].sort((a, b) => a.name.localeCompare(b.name)), [customers]);
+
+  const debtByCustomer = useMemo(() => {
+    const map = {};
+    transactions.forEach((tx) => {
+      if (tx.customerId && tx.remainingDebt > 0) {
+        map[tx.customerId] = (map[tx.customerId] || 0) + tx.remainingDebt;
+      }
+    });
+    return map;
+  }, [transactions]);
+
+  const buildLedger = (customerId) => {
+    const entries = [];
+    transactions
+      .filter((tx) => tx.customerId === customerId && tx.paymentMethod === "piutang")
+      .forEach((tx) => {
+        entries.push({ id: tx.id + "-init", date: tx.date, type: "Transaksi", desc: `Belanja total ${rupiah(tx.total)}`, amount: tx.paid });
+        (tx.payments || []).forEach((p) => {
+          entries.push({ id: p.id, date: p.date, type: "Cicilan", desc: `Cicilan untuk transaksi ${fmtDateTime(tx.date)}`, amount: p.amount });
+        });
+      });
+    return entries.sort((a, b) => new Date(a.date) - new Date(b.date));
+  };
+
+  const submit = (e) => {
+    e.preventDefault();
+    const name = form.name.trim();
+    if (!name) return showToast("Nama pelanggan tidak boleh kosong", "error");
+    onAdd({ id: "c-" + Date.now(), name, phone: form.phone.trim(), address: form.address.trim(), createdAt: new Date().toISOString() });
+    setForm({ name: "", phone: "", address: "" });
+    showToast("Pelanggan ditambahkan", "success");
+  };
+
+  return (
+    <div className="stok-wrap">
+      <form className="add-form" onSubmit={submit}>
+        <h3>Tambah Pelanggan</h3>
+        <input placeholder="Nama pelanggan" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+        <input placeholder="No. Telepon (opsional)" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+        <input placeholder="Alamat (opsional)" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+        <button type="submit" className="btn-primary"><Plus size={16} /> Tambah</button>
+      </form>
+
+      <div className="stok-table-wrap">
+        <h3>Daftar Pelanggan ({customers.length})</h3>
+        {sorted.length === 0 && <p className="empty-note">Belum ada pelanggan. Tambahkan pelanggan pertama, atau tambahkan langsung saat memilih metode Hutang di kasir.</p>}
+        {sorted.length > 0 && (
+          <table className="stok-table">
+            <thead>
+              <tr><th>Nama</th><th>Telepon</th><th>Alamat</th><th>Hutang</th><th></th></tr>
+            </thead>
+            <tbody>
+              {sorted.map((c) => {
+                const debt = debtByCustomer[c.id] || 0;
+                const isExpanded = expandedId === c.id;
+                const ledger = isExpanded ? buildLedger(c.id) : [];
+                return (
+                  <Fragment key={c.id}>
+                    <tr className={debt > 0 ? "low-row" : ""}>
+                      <td><input className="cell-input" value={c.name} onChange={(e) => onUpdate(c.id, { name: e.target.value })} /></td>
+                      <td><input className="cell-input" value={c.phone || ""} placeholder="—" onChange={(e) => onUpdate(c.id, { phone: e.target.value })} /></td>
+                      <td><input className="cell-input" value={c.address || ""} placeholder="—" onChange={(e) => onUpdate(c.id, { address: e.target.value })} /></td>
+                      <td>
+                        {debt > 0 ? (
+                          <span className="margin-pill negative">{rupiah(debt)}</span>
+                        ) : (
+                          <span className="margin-pill positive">Lunas</span>
+                        )}
+                      </td>
+                      <td>
+                        <div className="confirm-row">
+                          <button className="btn-ghost-sm" onClick={() => setExpandedId(isExpanded ? null : c.id)}>
+                            {isExpanded ? "Tutup" : "Riwayat"}
+                          </button>
+                          {debt > 0 && (
+                            <button className="btn-ghost-sm" onClick={() => setPayModalCustomer(c)}>Bayar Cicilan</button>
+                          )}
+                          {confirmDelete === c.id ? (
+                            <span className="confirm-row">
+                              <button className="btn-danger-sm" onClick={() => { onDelete(c.id); setConfirmDelete(null); }}>Hapus</button>
+                              <button className="btn-ghost-sm" onClick={() => setConfirmDelete(null)}>Batal</button>
+                            </span>
+                          ) : (
+                            <button className="icon-btn" onClick={() => setConfirmDelete(c.id)}><Trash2 size={15} /></button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                    {isExpanded && (
+                      <tr className="ledger-row">
+                        <td colSpan={5}>
+                          <div className="ledger-box">
+                            {ledger.length === 0 ? (
+                              <p className="empty-note">Belum ada riwayat transaksi hutang untuk pelanggan ini.</p>
+                            ) : (
+                              <ul className="ledger-list">
+                                {ledger.map((e) => (
+                                  <li key={e.id}>
+                                    <span className="ledger-date">{fmtDateTime(e.date)}</span>
+                                    <span className={"ledger-type " + e.type.toLowerCase()}>{e.type}</span>
+                                    <span className="ledger-desc">{e.desc}</span>
+                                    <span className="ledger-amount">{rupiah(e.amount)}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      {payModalCustomer && (
+        <PayDebtModal
+          customer={payModalCustomer}
+          totalDebt={debtByCustomer[payModalCustomer.id] || 0}
+          onClose={() => setPayModalCustomer(null)}
+          onSubmit={async (amount) => {
+            await onApplyPayment(payModalCustomer.id, amount);
+            showToast("Pembayaran cicilan tercatat", "success");
+            setPayModalCustomer(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function PayDebtModal({ customer, totalDebt, onClose, onSubmit }) {
+  const [amountStr, setAmountStr] = useState("");
+  const amount = Number(amountStr.replace(/[^0-9]/g, "")) || 0;
+  const canSubmit = amount > 0 && amount <= totalDebt;
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-head">
+          <h3>Bayar Cicilan</h3>
+          <button className="icon-btn" onClick={onClose}><X size={18} /></button>
+        </div>
+        <div className="modal-body">
+          <p className="settings-desc">{customer.name} &middot; Total hutang saat ini: {rupiah(totalDebt)}</p>
+          <label className="field-label">Jumlah Dibayar</label>
+          <input
+            autoFocus
+            className="pay-input"
+            inputMode="numeric"
+            placeholder="0"
+            value={amountStr}
+            onChange={(e) => setAmountStr(e.target.value)}
+          />
+          {amount > totalDebt && <p className="export-error">Jumlah melebihi sisa hutang</p>}
+        </div>
+        <button className="btn-primary" disabled={!canSubmit} onClick={() => onSubmit(amount)}>
+          <Check size={16} /> Catat Pembayaran
+        </button>
       </div>
     </div>
   );
 }
 
 // ================= LAPORAN =================
-function LaporanTab({ transactions }) {
+function SalesChart({ data }) {
+  if (!data.length) return <p className="empty-note">Belum ada data penjualan untuk periode ini.</p>;
+  const maxVal = Math.max(1, ...data.map((d) => Math.max(d.revenue, d.profit)));
+  return (
+    <div className="chart-wrap">
+      <div className="chart-legend">
+        <span className="legend-item"><span className="legend-dot revenue" /> Pendapatan</span>
+        <span className="legend-item"><span className="legend-dot profit" /> Keuntungan</span>
+      </div>
+      <div className="sales-chart">
+        {data.map((d, i) => (
+          <div className="chart-col" key={i}>
+            <div className="chart-bars">
+              <div
+                className="chart-bar revenue"
+                style={{ height: (d.revenue / maxVal) * 100 + "%" }}
+                title={`Pendapatan: ${rupiah(d.revenue)}`}
+              />
+              <div
+                className="chart-bar profit"
+                style={{ height: (Math.max(0, d.profit) / maxVal) * 100 + "%" }}
+                title={`Untung: ${rupiah(d.profit)}`}
+              />
+            </div>
+            <span className="chart-label">{d.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const RANGE_CHART_NOTE = { today: "per jam", "7d": "per hari", "30d": "per hari", all: "per bulan" };
+
+const RANGE_LABEL = { today: "Hari ini", "7d": "7 Hari Terakhir", "30d": "30 Hari Terakhir", all: "Semua Waktu" };
+
+function LaporanTab({ transactions, settings, customers }) {
   const [range, setRange] = useState("today");
   const [openTx, setOpenTx] = useState(null);
   const [reprintTx, setReprintTx] = useState(null);
+  const [exporting, setExporting] = useState(null);
+  const [exportError, setExportError] = useState("");
 
   const filtered = useMemo(() => {
     const now = new Date();
@@ -765,6 +1650,9 @@ function LaporanTab({ transactions }) {
   }, [transactions, range]);
 
   const totalRevenue = filtered.reduce((s, tx) => s + tx.total, 0);
+  const totalCost = filtered.reduce((s, tx) => s + tx.items.reduce((s2, it) => s2 + (it.cost || 0) * it.qty, 0), 0);
+  const totalProfit = totalRevenue - totalCost;
+  const marginPct = totalRevenue > 0 ? Math.round((totalProfit / totalRevenue) * 100) : 0;
   const avg = filtered.length ? totalRevenue / filtered.length : 0;
 
   const topProducts = useMemo(() => {
@@ -776,18 +1664,192 @@ function LaporanTab({ transactions }) {
   }, [filtered]);
   const maxQty = topProducts[0]?.[1] || 1;
 
+  const chartData = useMemo(() => groupTransactionsByPeriod(filtered, range), [filtered, range]);
+
+  const totalOutstandingDebt = useMemo(
+    () => transactions.reduce((s, tx) => s + (tx.remainingDebt || 0), 0),
+    [transactions]
+  );
+
+  const filteredInstallments = useMemo(() => {
+    const all = transactions.flatMap((tx) =>
+      (tx.payments || []).map((p) => ({ ...p, customerId: tx.customerId, txId: tx.id, txDate: tx.date, txTotal: tx.total }))
+    );
+    const now = new Date();
+    let inRange;
+    if (range === "all") {
+      inRange = all;
+    } else {
+      const days = range === "today" ? 0 : range === "7d" ? 7 : 30;
+      const cutoff = new Date(now);
+      cutoff.setDate(cutoff.getDate() - days);
+      inRange = all.filter((p) => (range === "today" ? isSameDay(p.date, now) : new Date(p.date) >= cutoff));
+    }
+    return inRange.sort((a, b) => new Date(b.date) - new Date(a.date));
+  }, [transactions, range]);
+
+  const exportExcel = async () => {
+    setExportError("");
+    setExporting("excel");
+    try {
+      await loadExternalScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+      const XLSX = window.XLSX;
+      const summaryRows = [
+        ["Laporan Kasir Warung"],
+        ["Periode", RANGE_LABEL[range]],
+        [],
+        ["Total Pendapatan", totalRevenue],
+        ["Total Modal (HPP)", totalCost],
+        ["Total Keuntungan", totalProfit],
+        ["Margin (%)", marginPct],
+        ["Jumlah Transaksi", filtered.length],
+        ["Total Piutang Beredar (saat ini, semua waktu)", totalOutstandingDebt],
+        [],
+        ["Produk Terlaris", "Qty Terjual"],
+        ...topProducts.map(([name, qty]) => [name, qty]),
+      ];
+      const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
+      const detailRows = [["Tanggal", "Produk", "Qty", "Harga Jual", "Subtotal", "Harga Pokok", "Untung"]];
+      filtered.forEach((tx) => {
+        tx.items.forEach((it) => {
+          const untung = (it.price - (it.cost || 0)) * it.qty;
+          detailRows.push([fmtDateTime(tx.date), it.name, it.qty, it.price, it.price * it.qty, it.cost || 0, untung]);
+        });
+      });
+      const wsDetail = XLSX.utils.aoa_to_sheet(detailRows);
+
+      const txRows = [["Tanggal", "Metode Bayar", "Pelanggan", "Subtotal", "Diskon", "Pajak", "Ongkir", "Kemasan", "Total", "Dibayar", "Sisa Hutang"]];
+      filtered.forEach((tx) => {
+        const custName = customers?.find((c) => c.id === tx.customerId)?.name || "";
+        const methodLabel = tx.paymentMethod === "qris" ? "QRIS" : tx.paymentMethod === "piutang" ? "Hutang" : "Tunai";
+        txRows.push([
+          fmtDateTime(tx.date),
+          methodLabel,
+          custName,
+          tx.subtotal ?? tx.total,
+          tx.discount?.amount || 0,
+          tx.charges?.pajak?.amount || 0,
+          tx.charges?.ongkir?.amount || 0,
+          tx.charges?.kemasan?.amount || 0,
+          tx.total,
+          tx.paid,
+          tx.remainingDebt || 0,
+        ]);
+      });
+      const wsTx = XLSX.utils.aoa_to_sheet(txRows);
+
+      const installmentRows = [["Tanggal Bayar", "Pelanggan", "Jumlah", "Transaksi Asal (Tanggal)", "Total Transaksi Asal"]];
+      filteredInstallments.forEach((p) => {
+        const custName = customers?.find((c) => c.id === p.customerId)?.name || "";
+        installmentRows.push([fmtDateTime(p.date), custName, p.amount, fmtDateTime(p.txDate), p.txTotal]);
+      });
+      const wsInstallments = XLSX.utils.aoa_to_sheet(installmentRows);
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, wsSummary, "Ringkasan");
+      XLSX.utils.book_append_sheet(wb, wsTx, "Riwayat Transaksi");
+      XLSX.utils.book_append_sheet(wb, wsDetail, "Detail Transaksi");
+      XLSX.utils.book_append_sheet(wb, wsInstallments, "Riwayat Cicilan");
+      XLSX.writeFile(wb, `laporan-kasir-${range}-${Date.now()}.xlsx`);
+    } catch (err) {
+      setExportError("Gagal membuat file Excel. Pastikan koneksi internet aktif.");
+    } finally {
+      setExporting(null);
+    }
+  };
+
+  const exportPDF = async () => {
+    setExportError("");
+    setExporting("pdf");
+    try {
+      await loadExternalScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+      await loadExternalScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js");
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFontSize(16);
+      doc.text("Laporan Kasir Warung", 14, 16);
+      doc.setFontSize(10);
+      doc.text(`Periode: ${RANGE_LABEL[range]}`, 14, 24);
+      doc.text(`Total Pendapatan: ${rupiah(totalRevenue)}`, 14, 30);
+      doc.text(`Total Keuntungan: ${rupiah(totalProfit)}  (margin ${marginPct}%)`, 14, 36);
+      doc.text(`Jumlah Transaksi: ${filtered.length}`, 14, 42);
+      doc.text(`Total Piutang Beredar (saat ini): ${rupiah(totalOutstandingDebt)}`, 14, 48);
+      doc.autoTable({
+        startY: 54,
+        head: [["Tanggal", "Metode", "Pelanggan", "Item", "Total", "Untung"]],
+        body: filtered.map((tx) => [
+          fmtDateTime(tx.date),
+          tx.paymentMethod === "qris" ? "QRIS" : tx.paymentMethod === "piutang" ? "Hutang" : "Tunai",
+          customers?.find((c) => c.id === tx.customerId)?.name || "-",
+          tx.items.map((it) => `${it.name} x${it.qty}`).join(", "),
+          rupiah(tx.total),
+          rupiah(tx.items.reduce((s, it) => s + (it.price - (it.cost || 0)) * it.qty, 0)),
+        ]),
+        styles: { fontSize: 8 },
+        headStyles: { fillColor: [61, 122, 94] },
+      });
+
+      if (filteredInstallments.length > 0) {
+        const afterY = (doc.lastAutoTable?.finalY || 54) + 10;
+        doc.setFontSize(12);
+        doc.text("Riwayat Pembayaran Cicilan", 14, afterY);
+        doc.autoTable({
+          startY: afterY + 4,
+          head: [["Tanggal Bayar", "Pelanggan", "Jumlah", "Transaksi Asal"]],
+          body: filteredInstallments.map((p) => [
+            fmtDateTime(p.date),
+            customers?.find((c) => c.id === p.customerId)?.name || "-",
+            rupiah(p.amount),
+            `${fmtDateTime(p.txDate)} (${rupiah(p.txTotal)})`,
+          ]),
+          styles: { fontSize: 8 },
+          headStyles: { fillColor: [201, 122, 43] },
+        });
+      }
+
+      doc.save(`laporan-kasir-${range}-${Date.now()}.pdf`);
+    } catch (err) {
+      setExportError("Gagal membuat file PDF. Pastikan koneksi internet aktif.");
+    } finally {
+      setExporting(null);
+    }
+  };
+
   return (
     <div className="laporan-wrap">
-      <div className="chip-row">
-        {[["today", "Hari ini"], ["7d", "7 Hari"], ["30d", "30 Hari"], ["all", "Semua"]].map(([v, label]) => (
-          <button key={v} className={range === v ? "chip active" : "chip"} onClick={() => setRange(v)}>{label}</button>
-        ))}
+      <div className="laporan-toolbar">
+        <div className="chip-row">
+          {[["today", "Hari ini"], ["7d", "7 Hari"], ["30d", "30 Hari"], ["all", "Semua"]].map(([v, label]) => (
+            <button key={v} className={range === v ? "chip active" : "chip"} onClick={() => setRange(v)}>{label}</button>
+          ))}
+        </div>
+        <div className="export-row">
+          <button className="export-btn" disabled={exporting !== null} onClick={exportExcel}>
+            {exporting === "excel" ? <Loader2 className="spin" size={14} /> : <FileSpreadsheet size={14} />} Excel
+          </button>
+          <button className="export-btn" disabled={exporting !== null} onClick={exportPDF}>
+            {exporting === "pdf" ? <Loader2 className="spin" size={14} /> : <FileText size={14} />} PDF
+          </button>
+        </div>
       </div>
+      {exportError && <p className="export-error">{exportError}</p>}
+
+      {totalOutstandingDebt > 0 && (
+        <div className="debt-banner">
+          <Wallet size={15} />
+          <span>Total Piutang Beredar (semua waktu, semua pelanggan): <strong>{rupiah(totalOutstandingDebt)}</strong></span>
+        </div>
+      )}
 
       <div className="summary-cards">
         <div className="summary-card">
           <span className="summary-label">Total Pendapatan</span>
           <span className="summary-value">{rupiah(totalRevenue)}</span>
+        </div>
+        <div className="summary-card highlight">
+          <span className="summary-label">Total Keuntungan</span>
+          <span className="summary-value">{rupiah(totalProfit)}</span>
+          <span className="summary-sub">Margin {marginPct}%</span>
         </div>
         <div className="summary-card">
           <span className="summary-label">Jumlah Transaksi</span>
@@ -797,6 +1859,11 @@ function LaporanTab({ transactions }) {
           <span className="summary-label">Rata-rata / Transaksi</span>
           <span className="summary-value">{rupiah(avg)}</span>
         </div>
+      </div>
+
+      <div className="report-block full-width">
+        <h3>Grafik Penjualan &amp; Keuntungan <span className="chart-note">({RANGE_CHART_NOTE[range]})</span></h3>
+        <SalesChart data={chartData} />
       </div>
 
       <div className="report-columns">
@@ -818,11 +1885,17 @@ function LaporanTab({ transactions }) {
           <h3>Riwayat Transaksi</h3>
           {filtered.length === 0 && <p className="empty-note">Tidak ada transaksi pada periode ini.</p>}
           <ul className="tx-list">
-            {filtered.map((tx) => (
+            {filtered.map((tx) => {
+              const custName = customers?.find((c) => c.id === tx.customerId)?.name;
+              const method = tx.paymentMethod || "tunai";
+              return (
               <li key={tx.id}>
                 <div className="tx-row-wrap">
                   <button className="tx-row" onClick={() => setOpenTx(openTx === tx.id ? null : tx.id)}>
-                    <span>{fmtDateTime(tx.date)}</span>
+                    <span className="tx-row-left">
+                      <span className={"pay-tag " + method}>{method === "qris" ? "QRIS" : method === "piutang" ? "Hutang" : "Tunai"}</span>
+                      {fmtDateTime(tx.date)}
+                    </span>
                     <span className="tx-total">{rupiah(tx.total)}</span>
                   </button>
                   <button className="icon-btn tx-print-btn" title="Cetak ulang struk" onClick={() => setReprintTx(tx)}>
@@ -834,14 +1907,51 @@ function LaporanTab({ transactions }) {
                     {tx.items.map((it) => (
                       <li key={it.productId}><span>{it.name} &times;{it.qty}</span><span>{rupiah(it.price * it.qty)}</span></li>
                     ))}
+                    {method === "piutang" && (
+                      <li className="tx-detail-debt">
+                        <span>{custName ? `Pelanggan: ${custName}` : "Pelanggan tidak diketahui"} &middot; Sisa hutang: {rupiah(tx.remainingDebt || 0)}</span>
+                      </li>
+                    )}
+                    {method === "piutang" && tx.payments && tx.payments.length > 0 && (
+                      <>
+                        <li className="tx-detail-subhead">Riwayat cicilan:</li>
+                        {tx.payments.map((p) => (
+                          <li key={p.id} className="tx-detail-payment"><span>{fmtDateTime(p.date)}</span><span>{rupiah(p.amount)}</span></li>
+                        ))}
+                      </>
+                    )}
                   </ul>
                 )}
               </li>
-            ))}
+              );
+            })}
           </ul>
         </div>
       </div>
-      {reprintTx && <ReceiptModal tx={reprintTx} variant="reprint" onClose={() => setReprintTx(null)} />}
+
+      <div className="report-block full-width">
+        <h3>Riwayat Pembayaran Cicilan <span className="chart-note">({RANGE_LABEL[range]})</span></h3>
+        {filteredInstallments.length === 0 && <p className="empty-note">Belum ada pembayaran cicilan pada periode ini.</p>}
+        {filteredInstallments.length > 0 && (
+          <ul className="installment-list">
+            {filteredInstallments.map((p) => {
+              const custName = customers?.find((c) => c.id === p.customerId)?.name || "Pelanggan tidak diketahui";
+              return (
+                <li key={p.id} className="installment-row">
+                  <div className="installment-main">
+                    <span className="installment-customer">{custName}</span>
+                    <span className="installment-amount">{rupiah(p.amount)}</span>
+                  </div>
+                  <div className="installment-sub">
+                    {fmtDateTime(p.date)} &middot; untuk transaksi {fmtDateTime(p.txDate)} ({rupiah(p.txTotal)})
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+      {reprintTx && <ReceiptModal tx={reprintTx} variant="reprint" settings={settings} customers={customers} onClose={() => setReprintTx(null)} />}
     </div>
   );
 }
@@ -930,6 +2040,19 @@ const CSS = `
 .qty-control button:disabled { opacity: 0.4; cursor: not-allowed; }
 .cart-line-total { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; font-weight: 600; }
 .remove-btn { border: none; background: transparent; color: var(--red); cursor: pointer; padding: 4px; }
+.cart-adjustments { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-top: 1px dashed var(--border); margin-top: 4px; }
+.adj-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; flex-wrap: wrap; }
+.adj-checkbox { display: flex; align-items: center; gap: 6px; color: var(--ink); cursor: pointer; user-select: none; }
+.adj-checkbox input[type="checkbox"] { accent-color: var(--green); width: 14px; height: 14px; cursor: pointer; }
+.adj-input-group { display: flex; align-items: center; gap: 4px; }
+.adj-input-group select { border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font-size: 11.5px; font-family: inherit; background: var(--paper); }
+.adj-input-group input { width: 70px; border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font-size: 12px; font-family: 'IBM Plex Mono', monospace; text-align: right; }
+.adj-prefix, .adj-suffix { font-size: 11.5px; color: var(--ink-soft); font-family: 'IBM Plex Mono', monospace; }
+
+.cart-breakdown { display: flex; flex-direction: column; gap: 5px; padding: 8px 0; border-top: 1px dashed var(--border); font-size: 12.5px; }
+.cart-subtotal-row { display: flex; justify-content: space-between; color: var(--ink-soft); font-family: 'IBM Plex Mono', monospace; }
+.cart-subtotal-row.discount { color: var(--red); }
+
 .cart-total-row { display: flex; justify-content: space-between; align-items: center; margin: 14px 0; padding-top: 10px; border-top: 2px solid var(--ink); font-weight: 600; }
 .total-amount { font-family: 'IBM Plex Mono', monospace; font-size: 18px; color: var(--green-dark); }
 
@@ -980,24 +2103,43 @@ const CSS = `
 .receipt-row { display: flex; justify-content: space-between; font-size: 13px; font-family: 'IBM Plex Mono', monospace; margin-bottom: 4px; }
 .receipt-row.bold { font-weight: 700; color: var(--green-dark); }
 .receipt-thanks { text-align: center; font-size: 11.5px; color: var(--ink-soft); margin: 12px 0 0; font-style: italic; }
+.receipt-actions-row { display: flex; gap: 8px; margin: 0 20px 8px; }
 .receipt-actions { display: flex; gap: 8px; margin: 0 20px 18px; }
 .receipt-actions .btn-primary { margin-top: 0; flex: 1; width: auto; }
+.btn-whatsapp {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: #25D366; color: #fff; border: none; padding: 12px; border-radius: 10px;
+  font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.btn-whatsapp:hover { background: #1EBE5A; }
 
 @media print {
   body * { visibility: hidden; }
   .receipt-modal, .receipt-modal * { visibility: visible; }
   .receipt-modal { position: fixed; inset: 0; margin: 0; max-width: 100%; width: 100%; border-radius: 0; box-shadow: none; }
   .modal-overlay { position: static; background: none; padding: 0; }
-  .no-print, .receipt-actions { display: none !important; }
+  .no-print, .receipt-actions, .receipt-actions-row { display: none !important; }
 }
 
 /* ---- stok ---- */
 .stok-wrap { display: grid; grid-template-columns: 260px 1fr; gap: 16px; }
 @media (max-width: 780px) { .stok-wrap { grid-template-columns: 1fr; } }
+.stok-left-col { display: flex; flex-direction: column; gap: 16px; }
 .add-form { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; align-self: start; }
 .add-form h3 { font-family: 'Fraunces', serif; margin: 0 0 4px; font-size: 16px; }
 .add-form input, .add-form select { border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; font-size: 13px; font-family: inherit; outline: none; }
 .add-form input:focus, .add-form select:focus { border-color: var(--green); }
+
+.category-manager { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.category-manager h3 { font-family: 'Fraunces', serif; margin: 0 0 10px; font-size: 15px; }
+.category-add-row { display: flex; gap: 6px; margin-bottom: 10px; }
+.category-add-row input { flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px; font-size: 12.5px; font-family: inherit; outline: none; min-width: 0; }
+.category-add-row input:focus { border-color: var(--green); }
+.category-add-row .btn-ghost-sm { white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+.category-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.category-chip-row { display: flex; align-items: center; gap: 8px; background: var(--paper); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
+.category-chip-name { font-size: 12.5px; font-weight: 500; flex: 1; }
+.category-chip-count { font-size: 11px; color: var(--ink-soft); font-family: 'IBM Plex Mono', monospace; }
 
 .stok-table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; overflow-x: auto; }
 .stok-table-wrap h3 { font-family: 'Fraunces', serif; margin: 0 0 10px; font-size: 16px; }
@@ -1014,11 +2156,38 @@ const CSS = `
 .btn-ghost-sm { background: transparent; border: 1px solid var(--border); border-radius: 6px; padding: 5px 9px; font-size: 12px; cursor: pointer; }
 
 /* ---- laporan ---- */
-.summary-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
-@media (max-width: 640px) { .summary-cards { grid-template-columns: 1fr; } }
+.laporan-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 4px; }
+.export-row { display: flex; gap: 8px; }
+.export-btn { display: flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: var(--card); color: var(--ink); padding: 7px 12px; border-radius: 8px; font-size: 12.5px; cursor: pointer; }
+.export-btn:hover:not(:disabled) { background: var(--paper); }
+.export-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.export-error { color: var(--red); font-size: 12px; margin: 6px 0 0; }
+
+.summary-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0; }
+@media (max-width: 760px) { .summary-cards { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 420px) { .summary-cards { grid-template-columns: 1fr; } }
 .summary-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+.summary-card.highlight { background: var(--green); border-color: var(--green); }
+.summary-card.highlight .summary-label, .summary-card.highlight .summary-value, .summary-card.highlight .summary-sub { color: #fff; }
 .summary-label { font-size: 12px; color: var(--ink-soft); }
 .summary-value { font-family: 'IBM Plex Mono', monospace; font-size: 20px; font-weight: 700; color: var(--green-dark); }
+.summary-sub { font-size: 11px; opacity: 0.85; }
+
+.report-block.full-width { margin-bottom: 16px; }
+.chart-note { font-size: 11px; font-weight: 400; color: var(--ink-soft); font-family: 'IBM Plex Sans', sans-serif; }
+.chart-wrap { margin-top: 4px; }
+.chart-legend { display: flex; gap: 14px; font-size: 11.5px; color: var(--ink-soft); margin-bottom: 12px; }
+.legend-item { display: flex; align-items: center; gap: 5px; }
+.legend-dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+.legend-dot.revenue { background: var(--green); }
+.legend-dot.profit { background: var(--amber); }
+.sales-chart { display: flex; align-items: flex-end; gap: 14px; height: 170px; overflow-x: auto; padding: 0 4px 4px; }
+.chart-col { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 44px; height: 100%; justify-content: flex-end; }
+.chart-bars { display: flex; align-items: flex-end; gap: 3px; height: 136px; }
+.chart-bar { width: 11px; border-radius: 3px 3px 0 0; min-height: 2px; transition: height .2s; }
+.chart-bar.revenue { background: var(--green); }
+.chart-bar.profit { background: var(--amber); }
+.chart-label { font-size: 10px; color: var(--ink-soft); white-space: nowrap; }
 
 .report-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
 @media (max-width: 780px) { .report-columns { grid-template-columns: 1fr; } }
@@ -1038,8 +2207,37 @@ const CSS = `
 .tx-print-btn { border: 1px solid var(--border); border-radius: 8px; background: var(--paper); }
 .tx-print-btn:hover { background: var(--card); color: var(--green-dark); }
 .tx-total { font-family: 'IBM Plex Mono', monospace; font-weight: 600; }
+.tx-row-left { display: flex; align-items: center; gap: 7px; }
+.pay-tag { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; padding: 2px 6px; border-radius: 5px; }
+.pay-tag.tunai { background: rgba(61,122,94,0.14); color: var(--green-dark); }
+.pay-tag.qris { background: rgba(41,98,255,0.12); color: #2952CC; }
+.pay-tag.piutang { background: rgba(201,122,43,0.16); color: var(--amber); }
 .tx-detail { list-style: none; margin: 4px 0 0; padding: 6px 10px; background: #fff; border: 1px dashed var(--border); border-radius: 8px; font-size: 12px; display: flex; flex-direction: column; gap: 4px; font-family: 'IBM Plex Mono', monospace; }
 .tx-detail li { display: flex; justify-content: space-between; }
+.tx-detail-debt { color: var(--amber); font-style: italic; }
+.tx-detail-subhead { color: var(--ink-soft); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 4px; font-family: 'IBM Plex Sans', sans-serif; }
+.tx-detail-payment { padding-left: 8px; color: var(--green-dark); }
+
+.installment-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; }
+.installment-row { background: var(--paper); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.installment-main { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+.installment-customer { color: var(--ink); }
+.installment-amount { font-family: 'IBM Plex Mono', monospace; color: var(--green-dark); }
+.installment-sub { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+
+.ledger-row td { padding: 0; border-bottom: 1px solid var(--border); }
+.ledger-box { background: var(--paper); padding: 12px 16px; }
+.ledger-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ledger-list li { display: grid; grid-template-columns: 110px 70px 1fr auto; align-items: center; gap: 8px; font-size: 12px; }
+.ledger-date { color: var(--ink-soft); font-family: 'IBM Plex Mono', monospace; font-size: 11px; }
+.ledger-type { font-size: 10px; font-weight: 700; text-transform: uppercase; padding: 2px 6px; border-radius: 5px; text-align: center; }
+.ledger-type.transaksi { background: rgba(184,76,76,0.12); color: var(--red); }
+.ledger-type.cicilan { background: rgba(61,122,94,0.14); color: var(--green-dark); }
+.ledger-desc { color: var(--ink-soft); }
+.ledger-amount { font-family: 'IBM Plex Mono', monospace; font-weight: 600; text-align: right; }
+
+.debt-banner { display: flex; align-items: center; gap: 8px; background: rgba(201,122,43,0.1); border: 1px solid rgba(201,122,43,0.3); color: var(--amber); border-radius: 10px; padding: 10px 14px; font-size: 13px; margin-bottom: 4px; }
+.debt-banner strong { font-family: 'IBM Plex Mono', monospace; }
 
 .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; z-index: 100; }
 .toast.error { background: var(--red); }
@@ -1063,6 +2261,15 @@ const CSS = `
 .qris-pay-img { width: 100%; max-width: 220px; border-radius: 10px; border: 1px solid var(--border); margin: 0 auto 10px; display: block; }
 .qris-hint { font-size: 12px; color: var(--ink-soft); }
 
+.piutang-box { display: flex; flex-direction: column; }
+.pay-select { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; font-size: 13px; font-family: inherit; outline: none; margin-bottom: 6px; }
+.pay-select:focus { border-color: var(--green); }
+.link-btn { align-self: flex-start; border: none; background: transparent; color: var(--green-dark); font-size: 12px; font-weight: 600; cursor: pointer; padding: 2px 0; text-decoration: underline; }
+.new-customer-form { display: flex; flex-direction: column; gap: 8px; background: var(--paper); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 6px; }
+.new-customer-form input { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px; font-family: inherit; outline: none; }
+.new-customer-form input:focus { border-color: var(--green); }
+.new-customer-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
 /* ---- camera modal ---- */
 .camera-modal { max-width: 340px; }
 .camera-region { width: 100%; min-height: 220px; border-radius: 10px; overflow: hidden; background: #000; }
@@ -1075,6 +2282,19 @@ const CSS = `
 .qris-preview-wrap { text-align: center; }
 .qris-preview-img { width: 100%; max-width: 200px; border-radius: 10px; border: 1px solid var(--border); margin: 0 auto 10px; display: block; }
 .barcode-cell { font-family: 'IBM Plex Mono', monospace; width: 130px; }
+.margin-pill { display: inline-block; font-size: 11.5px; font-family: 'IBM Plex Mono', monospace; padding: 3px 7px; border-radius: 6px; white-space: nowrap; }
+.margin-pill.positive { background: rgba(61,122,94,0.12); color: var(--green-dark); }
+.margin-pill.negative { background: rgba(184,76,76,0.12); color: var(--red); }
+
+.settings-divider { border-top: 1px solid var(--border); margin: 16px 0; }
+.settings-subtitle { font-family: 'Fraunces', serif; font-size: 14.5px; margin: 0 0 6px; }
+.profile-fields { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.profile-fields input { border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; font-size: 13px; font-family: inherit; outline: none; }
+.profile-fields input:focus { border-color: var(--green); }
+.receipt-shop-info { text-align: center; font-size: 10.5px; color: var(--ink-soft); margin: 0 0 10px; line-height: 1.4; }
+.receipt-shop-info p { margin: 0; }
+.backup-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.backup-actions .btn-secondary { flex: initial; width: auto; margin-top: 0; }
 `;
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
