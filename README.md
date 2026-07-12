@@ -59,4 +59,10 @@ Catatan: APK dari PWABuilder tetap butuh koneksi ke link hosting Anda saat perta
 
 ## Update aplikasi nanti
 
-Kalau saya bantu tambah fitur baru lagi, saya akan kasih ulang file `index.html` yang sudah diperbarui — tinggal upload ulang/timpa file itu di GitHub Pages atau Netlify, tidak perlu bikin APK baru kalau cuma pakai versi web/PWA-nya (APK yang sudah diinstall otomatis ambil versi terbaru saat dibuka dan ada internet).
+Kalau saya bantu tambah fitur baru lagi, saya akan kasih ulang file `index.html` (dan kadang `sw.js`) yang sudah diperbarui — tinggal upload ulang/timpa file itu di GitHub Pages atau Netlify, tidak perlu bikin APK baru kalau cuma pakai versi web/PWA-nya (APK yang sudah diinstall otomatis ambil versi terbaru saat dibuka dan ada internet).
+
+**Kalau setelah upload aplikasinya masih terasa belum berubah:**
+1. Cek dulu di repo GitHub apakah file yang di sana memang sudah versi terbaru.
+2. Buka linknya di jendela Incognito/Penyamaran — kalau di situ sudah tampak baru, berarti hanya cache lokal di HP/browser Anda yang perlu dibersihkan.
+3. Di pengaturan browser → Site Settings/Setelan Situs → cari domain GitHub Pages Anda → "Clear data" → buka lagi aplikasinya.
+4. Mulai file `sw.js` versi terbaru ini, aplikasi akan selalu mengecek versi terbaru dulu tiap dibuka (selama ada internet), jadi seharusnya masalah ini makin jarang terjadi ke depannya.
